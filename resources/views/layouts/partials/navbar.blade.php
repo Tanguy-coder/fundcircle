@@ -131,6 +131,11 @@
         <i class="fas fa-th-large"></i>
         </a>
     </li> --}}
+    <li class="nav-item">
+        <a href="" class="nav-link" title="Actualiser la page">
+            <i class="fas fa-sync-alt text-primary"></i>
+        </a>
+    </li>
     <li class="nav-item  bg-red-200">
         <form method="POST" action="{{ route('logout') }}">
             @csrf
