@@ -6,35 +6,40 @@
         @yield('extra-head')
         @livewireStyles
     </head>
-    <body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed">
-        <div class="wrapper">
+    <body class="@auth hold-transition sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed bg-accent-foreground @else hold-transition login-page @endauth">
+        <div class="@auth wrapper @endauth">
 
             <!-- Preloader -->
             {{-- @include('layouts.partials.preloader') --}}
 
-            <!-- Navbar -->
-            @include('layouts.partials.navbar')
-            <!-- /.navbar -->
+            @auth
+                <!-- Navbar -->
+                @include('layouts.partials.navbar')
+                <!-- /.navbar -->
 
-            <!-- Main Sidebar Container -->
-            @include('layouts.partials.sidebar')
+                <!-- Main Sidebar Container -->
+                @include('layouts.partials.sidebar')
 
-            <!-- Content Wrapper. Contains page content -->
-            <div class="content-wrapper">
-                <!-- Main content -->
+                <!-- Content Wrapper. Contains page content -->
+                <div class="content-wrapper">
+                    <!-- Main content -->
 
-                <section class="content">
-                    @include('layouts.partials.alert')
-                    {{ $slot }}
-                </section>
-                <!-- /.content -->
-            </div>
-            <!-- /.content-wrapper -->
-            @include('layouts.partials.footer')
+                    <section class="content">
+                        @include('layouts.partials.alert')
+                        {{ $slot }}
+                    </section>
+                    <!-- /.content -->
+                </div>
+                <!-- /.content-wrapper -->
+                @include('layouts.partials.footer')
 
-            <!-- Control Sidebar -->
-            @include('layouts.partials.controlSidebar')
-            <!-- /.control-sidebar -->
+                <!-- Control Sidebar -->
+                 @include('layouts.partials.controlSidebar')
+            @endauth
+
+            @guest
+                {{ $slot }}
+            @endguest
         </div>
         <!-- ./wrapper -->
 

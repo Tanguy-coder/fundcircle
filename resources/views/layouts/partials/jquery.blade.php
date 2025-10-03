@@ -53,14 +53,30 @@ $.widget.bridge('uibutton', $.ui.button)
 
 <!-- AdminLTE App -->
 <script src="{{ asset('assets/dist/js/adminlte.js') }}"></script>
-<!-- AdminLTE dashboard demo (This is only for demo purposes) -->
-<script src="{{ asset('assets/dist/js/pages/dashboard.js') }}"></script>
-<!-- Sparkline -->                                                                                                                                          │
-<script src="{{ asset('assets/plugins/sparklines/sparkline.js') }}"></script>                                                                               │
-<!-- JQVMap -->                                                                                                                                             │
-  <script src="{{ asset('assets/plugins/jqvmap/jquery.vmap.min.js') }}"></script>                                                                             │
-<script src="{{ asset('assets/plugins/jqvmap/maps/jquery.vmap.usa.js') }}"></script>                                                                        │
-<!-- ChartJS -->                                                                                                                                            │
- <script src="{{ asset('assets/plugins/chart.js/Chart.min.js') }}"></script>                                                                                 │
-<!-- AdminLTE dashboard demo (This is only for demo purposes) -->                                                                                           │
-<script src="{{ asset('assets/dist/js/pages/dashboard2.js') }}"></script>
+<style>
+    .card {
+        border-radius: 1rem;
+        overflow: hidden;
+    }
+
+    .card-header {
+        border-bottom: none;
+    }
+
+    .input-group-text {
+        background-color: #f8f9fa;
+    }
+
+    .form-control {
+        padding: 0.75rem;
+    }
+
+    .btn-info:hover {
+        transform: scale(1.02);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .btn-info:active {
+        transform: scale(0.98);
+    }
+    </style>
