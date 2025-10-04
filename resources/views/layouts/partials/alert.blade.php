@@ -1,9 +1,9 @@
+
 <div class="row mt-2">
-    <div class="col-md-1"></div>
-    <div class="col-md-10">
+    <div class="col-md-12">
         @if (session('alert-success'))
-        <div class="alert text-center alert-success alert-dismissible fade show" role="alert">
-            <strong class="text-center">{!! session('alert-success') !!}</strong>
+        <div class="alert text-center alert-success alert-dismissible fade show animated slideInRight" role="alert">
+            <i class="fas fa-check-circle mr-2"></i> <strong class="text-center">{!! session('alert-success') !!}</strong>
             <button type="button" class="close btn-dark" data-dismiss="alert" aria-label="Close">
               <span aria-hidden="true">&times;</span>
             </button>
@@ -11,8 +11,8 @@
         @endif
 
         @if (session('alert-warning'))
-        <div class="alert text-center alert-warning alert-dismissible fade show" role="alert">
-            <strong class="text-center">{!! session('alert-warning') !!}</strong>
+        <div class="alert text-center alert-warning alert-dismissible fade show animated slideInRight" role="alert">
+            <i class="fas fa-exclamation-triangle mr-2"></i> <strong class="text-center">{!! session('alert-warning') !!}</strong>
             <button type="button" class="close btn-dark" data-dismiss="alert" aria-label="Close">
               <span aria-hidden="true">&times;</span>
             </button>
@@ -20,8 +20,8 @@
         @endif
 
         @if (session('alert-info'))
-        <div class="alert text-center alert-info alert-dismissible fade show" role="alert">
-            <strong class="text-center">{!! session('alert-info') !!}</strong>
+        <div class="alert text-center alert-info alert-dismissible fade show animated slideInRight" role="alert">
+            <i class="fas fa-info-circle mr-2"></i> <strong class="text-center">{!! session('alert-info') !!}</strong>
             <button type="button" class="close btn-dark" data-dismiss="alert" aria-label="Close">
               <span aria-hidden="true">&times;</span>
             </button>
@@ -29,8 +29,8 @@
         @endif
 
         @if (session('alert-danger'))
-        <div class="alert alert-danger alert-dismissible fade show text-center" role="alert">
-            <strong class="text-center">{!! session('alert-danger') !!}</strong>
+        <div class="alert alert-danger alert-dismissible fade show animated slideInRight text-center" role="alert">
+            <i class="fas fa-times-circle mr-2"></i> <strong class="text-center">{!! session('alert-danger') !!}</strong>
             <button type="button" class="close btn-dark" data-dismiss="alert" aria-label="Close">
               <span aria-hidden="true">&times;</span>
             </button>
@@ -38,5 +38,4 @@
         @endif
 
     </div>
-    <div class="col-md-1"></div>
 </div>

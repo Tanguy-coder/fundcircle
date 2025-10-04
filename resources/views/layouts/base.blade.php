@@ -5,6 +5,7 @@
         @include('layouts.partials.head')
         @yield('extra-head')
         @livewireStyles
+
     </head>
     <body class="@auth hold-transition sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed bg-accent-foreground @else hold-transition login-page @endauth">
         <div class="@auth wrapper @endauth">
@@ -23,9 +24,9 @@
                 <!-- Content Wrapper. Contains page content -->
                 <div class="content-wrapper">
                     <!-- Main content -->
-
+                    @include('layouts.partials.alert')
                     <section class="content">
-                        @include('layouts.partials.alert')
+
                         {{ $slot }}
                     </section>
                     <!-- /.content -->

@@ -1,0 +1,49 @@
+<div>
+    @include('layouts.partials.contentHeader', ['title' => 'Liste des Roles'])
+    <!-- Main content -->
+    <section class="content animated ">
+        <div class="container-fluid">
+            <div class="card shadow-xs border-primary card-primary card-outline">
+
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="example1" class="table table-bordered table-striped">
+                            <thead>
+                            <tr>
+                              <th class="text-center">Nom du Rôle</th>
+                              <th class="text-center">description</th>
+                              <th class="text-center">permissions</th>
+
+                              <th class="text-center">Date de Création</th>
+                              <th class="text-center">Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @forelse ($roles as $role)
+                            <tr>
+                              <td>{{ $role->nom }}</td>
+                              <td>{{ $role->description }}</td>
+                              <td class="text-center">{{ count($role->permissions) }}</td>
+                              <td class="text-center">{{ $role->created_at->format('d/m/Y H:i') }}</td>
+                              <td class="text-center"> {{-- Centering the action column content as well --}}
+                                  {{-- Placeholder for edit action. Replace with actual route or Livewire method --}}
+                                  <a href="#" wire:click="editRole({{ $role->id }})" class="btn btn-sm btn-primary">
+                                      <i class="fas fa-edit"></i> Modifier
+                                  </a>
+                              </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="4" class="text-center">Aucun rôle trouvé.</td>
+                            </tr>
+                            @endforelse
+                            </tbody>
+                            {{-- Removed tfoot as it's not needed for dynamic data --}}
+                          </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    {{-- Do your work, then step back. --}}
+</div>

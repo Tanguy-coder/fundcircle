@@ -13,7 +13,7 @@
 <div>
     @include('layouts.partials.contentHeader', ['title' => 'Dashboard'])
     <!-- Main content -->
-    <section class="content">
+    <section class="content animated bounceIn">
         <div class="container-fluid">
         <!-- Info boxes -->
         <div class="row">

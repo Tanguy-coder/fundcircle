@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 use Livewire\Volt\Volt;
+use App\Livewire\Pages\Roles\ViewRoles;
 
 /*
 |--------------------------------------------------------------------------
@@ -19,9 +20,21 @@ use Livewire\Volt\Volt;
 */
 
 // The main dashboard route, protected by auth middleware
-Route::get('/', Dashboard::class)
-    ->middleware(['auth', 'verified'])
+// Route::get('/', Dashboard::class)
+//     ->middleware(['auth'])
+//     ->name('dashboard');
+
+Route::group(['middleware' => ['auth']], function () {
+
+    Route::get('/', Dashboard::class)
     ->name('dashboard');
+
+    // Role Management Routes
+    Route::get(('/roles'), ViewRoles::class)->name('roles')->middleware('permission:VIEW_ROLES');
+});
+
+
+
 
 // Logout route
 Route::post('logout', function (Request $request) {
@@ -48,6 +61,16 @@ Route::middleware(['auth'])->group(function () {
             ),
         )
         ->name('two-factor.show');
+
+    // // Role Management Routes
+    // Route::get('/roles', function () {
+    //     return redirect()->route('roles.manage');
+    // })->name('roles.index');
+
+    // Route::get('/roles/{role?}/manage', App\Livewire\Pages\Role\RoleManager::class)
+    //     ->middleware('permission:MANAGE_ROLES')
+    // Role Management Routes
+
 });
 
 require __DIR__.'/auth.php';

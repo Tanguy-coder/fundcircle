@@ -79,5 +79,8 @@ return [
         
         // Settings
         ['id' => 50, 'nom' => 'Voir les Paramètres', 'code' => 'VIEW_SETTINGS', 'description' => 'Voir la page des paramètres'],
+
+        // Custom Role Management Permission
+        ['id' => 51, 'nom' => 'Gérer les Rôles', 'code' => 'MANAGE_ROLES', 'description' => 'Créer, modifier et supprimer des rôles'],
     ],
 ];

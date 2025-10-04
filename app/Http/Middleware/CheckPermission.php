@@ -25,7 +25,7 @@ class CheckPermission
 
         if (!$user->hasPermissionTo($permissionCode)) {
             // User does not have the required permission
-            abort(403, 'ACTION NON AUTORISÉE.');
+           return back()->with('alert-danger', "Vous n'avez pas les permissions nécessaires pour effectuer cette action.");
         }
 
         return $next($request);

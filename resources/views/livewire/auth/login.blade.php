@@ -50,9 +50,9 @@ new #[Layout('layouts.base')] class extends Component
 };
 ?>
 
-<div class="login-box">
+<div class="login-box ">
     <!-- Carte de connexion -->
-    <div class="card shadow-lg border-info">
+    <div class="card shadow-lg border-info bounce">
         <!-- En-tête avec gradient -->
         <div class="card-header bg-info text-white text-center py-4" style="background: linear-gradient(to right, #0891b2, #083eb2) !important;">
             <i class="fas fa-hand-holding-usd rounded-br-full brand-image  text-yellow-500" style="font-size: 55px; "></i>

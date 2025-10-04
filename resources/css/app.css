@@ -63,4 +63,28 @@ select:focus[data-flux-control] {
 
 /* \[:where(&)\]:size-4 {
     @apply size-4;
-} */
+
+/* Custom alert styles to make them less vivid */
+.alert-success {
+    background-color: #d1e7dd; /* Tailwind green-100 equivalent */
+    color: #0f5132; /* Tailwind green-800 equivalent */
+    border-color: #badbcc;
+}
+
+.alert-warning {
+    background-color: #fff3cd; /* Tailwind yellow-100 equivalent */
+    color: #664d03; /* Tailwind yellow-800 equivalent */
+    border-color: #ffecb5;
+}
+
+.alert-info {
+    background-color: #cff4fc; /* Tailwind blue-100 equivalent */
+    color: #055160; /* Tailwind blue-800 equivalent */
+    border-color: #b6effb;
+}
+
+.alert-danger {
+    background-color: #f8d7da; /* Tailwind red-100 equivalent */
+    color: #842029; /* Tailwind red-800 equivalent */
+    border-color: #f5c2c7;
+}
