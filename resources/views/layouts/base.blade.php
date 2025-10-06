@@ -47,6 +47,7 @@
         <!-- jQuery -->
         @include('layouts.partials.jquery')
         @yield('extra-js')
+        @stack('scripts') {{-- This will render pushed scripts --}}
         @livewireScripts
     </body>
 </html>

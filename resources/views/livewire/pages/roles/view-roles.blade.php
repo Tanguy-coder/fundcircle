@@ -1,10 +1,15 @@
 <div>
     @include('layouts.partials.contentHeader', ['title' => 'Liste des Roles'])
     <!-- Main content -->
-    <section class="content animated ">
+    <section class="content">
         <div class="container-fluid">
-            <div class="card shadow-xs border-primary card-primary card-outline">
-
+            <div class="card shadow-xs rounded-xl border-primary card-primary card-outline">
+                <div class="card-header  text-white text-right">
+                    <a href="{{ route('roles.create') }}" class="btn btn-primary" wire:navigate>
+                        <i class="fas fa-plus-circle mr-1"></i>
+                        Ajouter
+                    </a>
+                </div>
                 <div class="card-body">
                     <div class="table-responsive">
                         <table id="example1" class="table table-bordered table-striped">
@@ -21,13 +26,13 @@
                             <tbody>
                             @forelse ($roles as $role)
                             <tr>
-                              <td>{{ $role->nom }}</td>
-                              <td>{{ $role->description }}</td>
-                              <td class="text-center">{{ count($role->permissions) }}</td>
+                              <td class="text-bold">{{ $role->nom }}</td>
+                              <td class="fst-italic">{{ $role->description }}</td>
+                              <td class="text-center"><span class="badge badge-primary">{{ $role->permissions->count() }}</span> </td>
                               <td class="text-center">{{ $role->created_at->format('d/m/Y H:i') }}</td>
                               <td class="text-center"> {{-- Centering the action column content as well --}}
                                   {{-- Placeholder for edit action. Replace with actual route or Livewire method --}}
-                                  <a href="#" wire:click="editRole({{ $role->id }})" class="btn btn-sm btn-primary">
+                                  <a href="{{ route('roles.edit',$role->id) }}" wire:navigate class="btn btn-sm btn-secondary">
                                       <i class="fas fa-edit"></i> Modifier
                                   </a>
                               </td>

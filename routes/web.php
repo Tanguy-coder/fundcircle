@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 use Livewire\Volt\Volt;
 use App\Livewire\Pages\Roles\ViewRoles;
+use App\Livewire\Pages\Roles\StoreRoles;
+use App\Livewire\Pages\Users\ViewUsers;
+use App\Livewire\Pages\Users\StoreUsers;
 
 /*
 |--------------------------------------------------------------------------
@@ -31,6 +34,13 @@ Route::group(['middleware' => ['auth']], function () {
 
     // Role Management Routes
     Route::get(('/roles'), ViewRoles::class)->name('roles')->middleware('permission:VIEW_ROLES');
+    Route::get(('/roles/create'), StoreRoles::class)->name('roles.create')->middleware('permission:INSERT_ROLES');
+    Route::get(('/roles/{id}/edit/'), StoreRoles::class)->name('roles.edit')->middleware('permission:UPDATE_ROLES');
+
+    // User Management Routes
+    Route::get(('/users'), ViewUsers::class)->name('users')->middleware('permission:VIEW_USERS');
+    Route::get(('/users/create'), StoreUsers::class)->name('users.create')->middleware('permission:INSERT_USERS');
+    Route::get(('/users/{userId}/edit'), StoreUsers::class)->name('users.edit')->middleware('permission:UPDATE_USERS');
 });
 
 
@@ -62,20 +72,12 @@ Route::middleware(['auth'])->group(function () {
         )
         ->name('two-factor.show');
 
-    // // Role Management Routes
-    // Route::get('/roles', function () {
-    //     return redirect()->route('roles.manage');
-    // })->name('roles.index');
-
-    // Route::get('/roles/{role?}/manage', App\Livewire\Pages\Role\RoleManager::class)
-    //     ->middleware('permission:MANAGE_ROLES')
-    // Role Management Routes
 
 });
 
 require __DIR__.'/auth.php';
 
 // Development-only setup route (commented out for safety)
-// Route::get('/setup-application', function () {
-//     return App\Helpers\SetupHelper::setupApplication();
-// });
+Route::get('/setup-application', function () {
+    return App\Helpers\SetupHelper::setupApplication();
+});

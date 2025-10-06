@@ -9,9 +9,9 @@ class ViewRoles extends Component
 {
     public function render()
     {
-        $roles = Role::all();
+        $roles = Role::with('permissions')->latest()->get();
         return view('livewire.pages.roles.view-roles',
         compact('roles'))
-        ->layout('layouts.base', ['title' => 'Liste des Roles']);
+        ->layout('layouts.base', ['title' => 'Gestion des Rôles']);
     }
 }

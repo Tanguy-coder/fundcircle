@@ -14,13 +14,11 @@ class RoleService{
     /**
      * Create or update a role and sync its permissions.
      *
-     * @param StoreRoleRequest $request The request object containing validated data.
+     * @param array $validatedData The array of validated data.
      * @return \App\Models\Role The created or updated role.
      */
-    public static function createOrUpdateRole(StoreRoleRequest $request)
+    public static function createOrUpdateRole(array $validatedData)
     {
-        $validatedData = $request->validated();
-
         $roleData = [
             'nom' => $validatedData['nom'],
             'description' => $validatedData['description'] ?? null,

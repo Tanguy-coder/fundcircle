@@ -35,7 +35,7 @@ class Membre extends Model
 
     public function tuteur()
     {
-        return $this->belongsTo(Membre::class);
+        return $this->belongsTo(Membre::class,'tuteur');
     }
-    
+
 }

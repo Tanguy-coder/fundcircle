@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Type extends Model
 {
-    protected $fillable = ['nom'];
+    protected $fillable = ['libelle'];
 
     public function adhesions()
     {
@@ -21,5 +21,5 @@ class Type extends Model
     public function membres()
     {
         return $this->hasMany(Membre::class);
-    }   
+    }
 }
