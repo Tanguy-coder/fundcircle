@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class StoreMembreRequest extends FormRequest
+{
+    public ?int $membreIdToIgnore = null;
+
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        $membreId = $this->membreIdToIgnore;
+
+        return [
+            'matriccule' => ['required', 'string', Rule::unique('membres')->ignore($membreId)],
+            'nom' => ['required', 'string', 'max:255'],
+            'prenom' => ['required', 'string', 'max:255'],
+            'date_naissance' => ['required', 'date'],
+            'sexe' => ['required', 'string'],
+            'beneficiaire' => ['required', 'string'],
+            'tuteur' => ['nullable', 'exists:membres,id'],
+            'cni' => ['nullable', 'string', 'max:255'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'email' => ['nullable', 'email', Rule::unique('membres')->ignore($membreId)],
+            'telephone1' => ['required', 'string', Rule::unique('membres')->ignore($membreId)],
+            'telephone2' => ['nullable', 'string'],
+            'date_inscription' => ['required', 'date'],
+            'is_active' => ['boolean'],
+            'user_id' => ['required', 'exists:users,id'],
+            'type_id' => ['required', 'exists:types,id'],
+        ];
+    }
+}

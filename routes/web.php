@@ -10,6 +10,8 @@ use App\Livewire\Pages\Roles\ViewRoles;
 use App\Livewire\Pages\Roles\StoreRoles;
 use App\Livewire\Pages\Users\ViewUsers;
 use App\Livewire\Pages\Users\StoreUsers;
+use App\Livewire\Pages\Membres\ViewMembres;
+use App\Livewire\Pages\Membres\StoreMembres;
 use App\Livewire\Pages\ActionLogs\ViewActionLogs;
 
 /*
@@ -33,6 +35,12 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/', Dashboard::class)
     ->name('dashboard');
 
+     // Membre Management Routes
+     Route::get(('/membres'), ViewMembres::class)->name('membres')->middleware('permission:VIEW_MEMBRES');
+     Route::get(('/membres/create'), StoreMembres::class)->name('membres.create')->middleware('permission:INSERT_MEMBRES');
+     Route::get(('/membres/{membre}/edit'), StoreMembres::class)->name('membres.edit')->middleware('permission:UPDATE_MEMBRES');
+
+
     // Role Management Routes
     Route::get(('/roles'), ViewRoles::class)->name('roles')->middleware('permission:VIEW_ROLES');
     Route::get(('/roles/create'), StoreRoles::class)->name('roles.create')->middleware('permission:INSERT_ROLES');
@@ -52,6 +60,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get(('/collecteurs'), \App\Livewire\Pages\Collecteurs\ViewCollecteurs::class)->name('collecteurs')->middleware('permission:VIEW_COLLECTEURS');
     Route::get(('/collecteurs/create'), \App\Livewire\Pages\Collecteurs\StoreCollecteurs::class)->name('collecteurs.create')->middleware('permission:INSERT_COLLECTEURS');
     Route::get(('/collecteurs/{id}/edit'), \App\Livewire\Pages\Collecteurs\StoreCollecteurs::class)->name('collecteurs.edit')->middleware('permission:UPDATE_COLLECTEURS');
+
 
     // Action Log Management Routes
     Route::get(('/action-logs'), ViewActionLogs::class)->name('action-logs')->middleware('permission:VIEW_ACTION_LOGS');
