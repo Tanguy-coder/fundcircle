@@ -1,23 +1,33 @@
 <?php
 
 namespace App\Services;
+
+use App\Gateway\RoleRepositoryInterface;
 use App\Http\Requests\StoreRoleRequest;
 use App\Models\Role;
 use App\Models\PermissionRole;
+use Illuminate\Database\Eloquent\Collection;
 
 class RoleService{
 
-    public static function getRoles(){
-        return Role::all();
+    protected RoleRepositoryInterface $repository;
+
+    public function __construct(RoleRepositoryInterface $repository)
+    {
+        $this->repository = $repository;
+    }
+
+    public function getRoles(): Collection
+    {
+        return $this->repository->getAll();
     }
 
     /**
      * Create or update a role and sync its permissions.
      *
      * @param array $validatedData The array of validated data.
-     * @return \App\Models\Role The created or updated role.
      */
-    public static function createOrUpdateRole(array $validatedData)
+    public function createOrUpdateRole(array $validatedData): Role
     {
         $roleData = [
             'nom' => $validatedData['nom'],
@@ -26,16 +36,21 @@ class RoleService{
 
         $permissionIds = $validatedData['permission_ids'] ?? [];
 
-        // Use 'id' to find the role for update, or create a new one if 'id' is null.
-        $role = Role::updateOrCreate(
-            ['id' => $validatedData['id'] ?? null],
-            $roleData
-        );
+        if (isset($validatedData['id'])) {
+            $role = $this->repository->update($validatedData['id'], $roleData);
+        } else {
+            $role = $this->repository->save($roleData);
+        }
 
         // Sync the permissions for the role.
         $role->permissions()->sync($permissionIds);
 
         return $role;
+    }
+
+    public function deleteRole(int $roleId): bool
+    {
+        return $this->repository->delete($roleId);
     }
 
 }
