@@ -2,33 +2,61 @@
 
 namespace App\Services;
 
+use App\Gateway\TypeRepositoryInterface;
 use App\Models\Type;
+use Illuminate\Database\Eloquent\Collection;
 
 class TypeService
 {
-    public function getAllTypes()
+    protected TypeRepositoryInterface $repository;
+
+    public function __construct(TypeRepositoryInterface $repository)
     {
-        return Type::all();
+        $this->repository = $repository;
     }
 
-    public function getTypeById($typeId)
+    public function getAllTypes(): Collection
     {
-        return Type::find($typeId);
+        return $this->repository->getAll();
     }
 
-    public function createType(array $data)
+    public function getTypeById(int $id): ?Type
     {
-        return Type::create($data);
+        return $this->repository->getById($id);
     }
 
-    public function updateType(Type $type, array $data)
+    public function createType(array $data): Type
     {
-        $type->update($data);
-        return $type;
+        return $this->repository->save($data);
     }
 
-    public function deleteType(Type $type)
+    public function updateType(int $id, array $data): Type
     {
-        $type->delete();
+        return $this->repository->update($id, $data);
+    }
+
+    public function deleteType(int $id): bool
+    {
+        return $this->repository->delete($id);
+    }
+
+    public function getTypeWithMembres(int $id): ?Type
+    {
+        return $this->repository->getByIdWithMembres($id);
+    }
+
+    public function getTypeWithAdhesions(int $id): ?Type
+    {
+        return $this->repository->getByIdWithAdhesions($id);
+    }
+
+    public function getTypeWithCollecteurProgs(int $id): ?Type
+    {
+        return $this->repository->getByIdWithCollecteurProgs($id);
+    }
+
+    public function getTypeWithAllRelations(int $id): ?Type
+    {
+        return $this->repository->getByIdWithAllRelations($id);
     }
 }

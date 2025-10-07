@@ -9,7 +9,6 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Laravel\Fortify\TwoFactorAuthenticatable;
-use Illuminate\Support\Facades\Log;
 
 class User extends Authenticatable
 {
@@ -125,24 +124,16 @@ class User extends Authenticatable
      */
     public function hasPermissionTo(string $permissionCode): bool
     {
-        Log::info("Checking permission: {$permissionCode} for user ID: {$this->id}");
+        // Eager load roles and their permissions for efficiency
+        $this->loadMissing('roles.permissions');
 
-        $allPermissions = $this->getAllPermissions();
-
-        if ($allPermissions->isEmpty()) {
-            Log::info("User ID: {$this->id} has no permissions.");
-            return false;
+        foreach ($this->roles as $role) {
+            if ($role->permissions->contains('code', $permissionCode)) {
+                return true;
+            }
         }
 
-        $hasPermission = $allPermissions->contains('code', $permissionCode);
-
-        if ($hasPermission) {
-            Log::info("Permission {$permissionCode} FOUND for user ID: {$this->id}.");
-        } else {
-            Log::info("Permission {$permissionCode} NOT granted for user ID: {$this->id}. All user permissions: " . $allPermissions->pluck('code')->implode(', '));
-        }
-
-        return $hasPermission;
+        return false;
     }
 
     /**
