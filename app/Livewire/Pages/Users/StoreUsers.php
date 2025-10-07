@@ -51,7 +51,7 @@ class StoreUsers extends Component
 
     public function backtoList()
     {
-        return $this->redirectToRoute('users');
+        return $this->redirectRoute('users', navigate: true);
     }
 
     public function saveUser()

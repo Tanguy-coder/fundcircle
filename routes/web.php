@@ -10,6 +10,7 @@ use App\Livewire\Pages\Roles\ViewRoles;
 use App\Livewire\Pages\Roles\StoreRoles;
 use App\Livewire\Pages\Users\ViewUsers;
 use App\Livewire\Pages\Users\StoreUsers;
+use App\Livewire\Pages\ActionLogs\ViewActionLogs;
 
 /*
 |--------------------------------------------------------------------------
@@ -41,6 +42,9 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get(('/users'), ViewUsers::class)->name('users')->middleware('permission:VIEW_USERS');
     Route::get(('/users/create'), StoreUsers::class)->name('users.create')->middleware('permission:INSERT_USERS');
     Route::get(('/users/{userId}/edit'), StoreUsers::class)->name('users.edit')->middleware('permission:UPDATE_USERS');
+
+    // Action Log Management Routes
+    Route::get(('/action-logs'), ViewActionLogs::class)->name('action-logs')->middleware('permission:VIEW_ACTION_LOGS');
 });
 
 

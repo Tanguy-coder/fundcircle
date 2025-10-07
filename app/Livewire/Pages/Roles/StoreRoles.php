@@ -37,7 +37,7 @@ class StoreRoles extends Component
 
     public function backtoList()
     {
-        return redirectToRoute('roles');
+        return $this->redirectRoute('roles', navigate: true);
     }
 
     public function updatedSelectedPermissions()
