@@ -1,24 +1,9 @@
 <div>
-    <div class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">{{ $isEditMode ? 'Modifier le Type' : 'Créer un Type' }}</h1>
-                </div>
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Tableau de bord</a></li>
-                        <li class="breadcrumb-item"><a href="{{ route('types') }}">Types</a></li>
-                        <li class="breadcrumb-item active">{{ $isEditMode ? 'Modification' : 'Création' }}</li>
-                    </ol>
-                </div>
-            </div>
-        </div>
-    </div>
+    @include('layouts.partials.contentHeader', ['title' => $isEditMode ? 'Modifier le Type' : 'Ajouter un Type'])
 
     <div class="content">
-        <div class="container-fluid">
-            <div class="card card-primary">
+        <div class="container-fluid row">
+            <div class="card card-primary card-outline col-md-6 offset-3">
                 <div class="card-header">
                     <h3 class="card-title">{{ $isEditMode ? 'Modifier le Type' : 'Créer un nouveau Type' }}</h3>
                 </div>
@@ -37,9 +22,10 @@
                             @error('is_active') <span class="text-danger">{{ $message }}</span> @enderror
                         </div>
                     </div>
-                    <div class="card-footer">
+                    <div class="card-footer text-right">
+                        <a href="{{ route('types') }}" wire:navigate class="btn btn-secondary">Annuler</a>
                         <button type="submit" class="btn btn-primary">{{ $isEditMode ? 'Modifier' : 'Créer' }}</button>
-                        <a href="{{ route('types') }}" class="btn btn-secondary">Annuler</a>
+
                     </div>
                 </form>
             </div>

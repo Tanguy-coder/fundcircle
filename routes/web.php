@@ -48,6 +48,11 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get(('/types/create'), \App\Livewire\Pages\Types\StoreTypes::class)->name('types.create')->middleware('permission:INSERT_TYPES');
     Route::get(('/types/{id}/edit'), \App\Livewire\Pages\Types\StoreTypes::class)->name('types.edit')->middleware('permission:UPDATE_TYPES');
 
+    // Collecteur Management Routes
+    Route::get(('/collecteurs'), \App\Livewire\Pages\Collecteurs\ViewCollecteurs::class)->name('collecteurs')->middleware('permission:VIEW_COLLECTEURS');
+    Route::get(('/collecteurs/create'), \App\Livewire\Pages\Collecteurs\StoreCollecteurs::class)->name('collecteurs.create')->middleware('permission:INSERT_COLLECTEURS');
+    Route::get(('/collecteurs/{id}/edit'), \App\Livewire\Pages\Collecteurs\StoreCollecteurs::class)->name('collecteurs.edit')->middleware('permission:UPDATE_COLLECTEURS');
+
     // Action Log Management Routes
     Route::get(('/action-logs'), ViewActionLogs::class)->name('action-logs')->middleware('permission:VIEW_ACTION_LOGS');
 });
