@@ -30,6 +30,13 @@ class StoreUsers extends Component
 
     public ?int $userId = null;
 
+    protected UserService $userService;
+
+    public function boot(UserService $userService)
+    {
+        $this->userService = $userService;
+    }
+
     public function mount($userId = null)
     {
         $this->userId = $userId;
@@ -46,6 +53,9 @@ class StoreUsers extends Component
             $this->is_active = $this->user->is_active;
             $this->membres_id = $this->user->membres_id;
             $this->selectedRoles = $this->user->roles->pluck('id')->map(fn ($id) => (string) $id)->toArray();
+            $this->authorize('update', $this->user);
+        } else {
+            $this->authorize('create', User::class);
         }
     }
 
@@ -56,6 +66,12 @@ class StoreUsers extends Component
 
     public function saveUser()
     {
+        if ($this->isEditMode) {
+            $this->authorize('update', $this->user);
+        } else {
+            $this->authorize('create', User::class);
+        }
+
         // Manually instantiate the FormRequest
         $formRequest = new StoreUserRequest();
         // Set the userId to ignore for unique rules
@@ -68,7 +84,6 @@ class StoreUsers extends Component
         $validatedData = $this->validate($rules);
 
         $serviceData = [
-            'id' => $this->user?->id,
             'nom' => $validatedData['nom'],
             'prenom' => $validatedData['prenom'],
             'username' => $validatedData['username'],
@@ -85,9 +100,14 @@ class StoreUsers extends Component
             $serviceData['password'] = $validatedData['password'];
         }
 
-        UserService::createOrUpdateUser($serviceData);
+        if ($this->isEditMode) {
+            $this->userService->updateUser($this->user, $serviceData);
+            session()->flash('alert-success', 'L\'utilisateur ' . $serviceData['nom'] . ' ' . $serviceData['prenom'] . ' a été mis à jour avec succès');
+        } else {
+            $this->userService->createUser($serviceData);
+            session()->flash('alert-success', 'L\'utilisateur ' . $serviceData['nom'] . ' ' . $serviceData['prenom'] . ' a été créé avec succès');
+        }
 
-        session()->flash('alert-success', 'L\'utilisateur ' . $serviceData['nom'] . ' ' . $serviceData['prenom'] . ' a été enregistré avec succès');
         return $this->redirectRoute('users', navigate: true);
     }
 

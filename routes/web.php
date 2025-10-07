@@ -43,6 +43,11 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get(('/users/create'), StoreUsers::class)->name('users.create')->middleware('permission:INSERT_USERS');
     Route::get(('/users/{userId}/edit'), StoreUsers::class)->name('users.edit')->middleware('permission:UPDATE_USERS');
 
+    // Type Management Routes
+    Route::get(('/types'), \App\Livewire\Pages\Types\ViewTypes::class)->name('types')->middleware('permission:VIEW_TYPES');
+    Route::get(('/types/create'), \App\Livewire\Pages\Types\StoreTypes::class)->name('types.create')->middleware('permission:INSERT_TYPES');
+    Route::get(('/types/{id}/edit'), \App\Livewire\Pages\Types\StoreTypes::class)->name('types.edit')->middleware('permission:UPDATE_TYPES');
+
     // Action Log Management Routes
     Route::get(('/action-logs'), ViewActionLogs::class)->name('action-logs')->middleware('permission:VIEW_ACTION_LOGS');
 });

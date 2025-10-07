@@ -8,14 +8,29 @@ use App\Services\UserService;
 
 class ViewUsers extends Component
 {
+    protected UserService $userService;
+
+    public function boot(UserService $userService)
+    {
+        $this->userService = $userService;
+    }
+
     public function deleteUser($userId)
     {
-        UserService::deleteUser($userId);
-        session()->flash('alert-success', 'L\'utilisateur a été supprimé avec succès.');
+        $user = $this->userService->getUserById($userId);
+        if ($user) {
+            $this->authorize('delete', $user);
+            $this->userService->deleteUser($user);
+            session()->flash('alert-success', 'L\'utilisateur a été supprimé avec succès.');
+        } else {
+            session()->flash('alert-error', 'Utilisateur non trouvé.');
+        }
+        return redirect()->route('users');
     }
 
     public function render()
     {
+        $this->authorize('viewAny', User::class);
         $users = User::all();
 
         return view('livewire.pages.users.view-users', [

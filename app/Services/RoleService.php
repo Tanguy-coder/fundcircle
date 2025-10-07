@@ -1,41 +1,44 @@
 <?php
 
 namespace App\Services;
-use App\Http\Requests\StoreRoleRequest;
+
 use App\Models\Role;
-use App\Models\PermissionRole;
 
-class RoleService{
-
-    public static function getRoles(){
+class RoleService
+{
+    public function getAllRoles()
+    {
         return Role::all();
     }
 
-    /**
-     * Create or update a role and sync its permissions.
-     *
-     * @param array $validatedData The array of validated data.
-     * @return \App\Models\Role The created or updated role.
-     */
-    public static function createOrUpdateRole(array $validatedData)
+    public function getRoleById($roleId)
     {
-        $roleData = [
-            'nom' => $validatedData['nom'],
-            'description' => $validatedData['description'] ?? null,
-        ];
+        return Role::with('permissions')->find($roleId);
+    }
 
-        $permissionIds = $validatedData['permission_ids'] ?? [];
-
-        // Use 'id' to find the role for update, or create a new one if 'id' is null.
-        $role = Role::updateOrCreate(
-            ['id' => $validatedData['id'] ?? null],
-            $roleData
-        );
-
-        // Sync the permissions for the role.
-        $role->permissions()->sync($permissionIds);
-
+    public function createRole(array $data)
+    {
+        $role = Role::create([
+            'nom' => $data['nom'],
+            'description' => $data['description'] ?? null,
+        ]);
+        $role->permissions()->sync($data['permission_ids'] ?? []);
         return $role;
     }
 
+    public function updateRole(Role $role, array $data)
+    {
+        $role->update([
+            'nom' => $data['nom'],
+            'description' => $data['description'] ?? null,
+        ]);
+        $role->permissions()->sync($data['permission_ids'] ?? []);
+        return $role;
+    }
+
+    public function deleteRole(Role $role)
+    {
+        $role->permissions()->detach(); // Detach permissions before deleting the role
+        $role->delete();
+    }
 }

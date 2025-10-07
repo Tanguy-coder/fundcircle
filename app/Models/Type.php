@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Type extends Model
 {
-    protected $fillable = ['libelle'];
+    protected $fillable = ['libelle', 'is_active'];
 
     public function adhesions()
     {
