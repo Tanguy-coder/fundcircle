@@ -22,7 +22,6 @@ class AuthServiceProvider extends ServiceProvider
         Role::class => RolePolicy::class,
         User::class => UserPolicy::class,
         Type::class => TypePolicy::class,
-        Collecteur::class => CollecteurPolicy::class,
     ];
 
     /**

@@ -54,7 +54,7 @@
 
                                 <div class="form-group">
                                     <label for="sexe">Sexe</label>
-                                    <select class="form-control @error('sexe') is-invalid @enderror" id="sexe" wire:model.defer="sexe">
+                                    <select class="form-control select2bs4 @error('sexe') is-invalid @enderror" id="sexe" wire:model.defer="sexe">
                                         <option value="">Choisir...</option>
                                         <option value="Masculin">Masculin</option>
                                         <option value="Féminin">Féminin</option>
@@ -70,7 +70,12 @@
 
                                 <div class="form-group">
                                     <label for="tuteur">Tuteur</label>
-                                    <input type="number" class="form-control @error('tuteur') is-invalid @enderror" id="tuteur" wire:model.defer="tuteur">
+                                    <select class="form-control select2bs4 @error('tuteur') is-invalid @enderror" id="tuteur" wire:model.defer="tuteur">
+                                        <option value="">Choisir un tuteur</option>
+                                        @foreach($membres as $membre)
+                                            <option value="{{ $membre->id }}">{{ $membre->nom }} {{ $membre->prenom }}</option>
+                                        @endforeach
+                                    </select>
                                     @error('tuteur') <span class="text-danger">{{ $message }}</span> @enderror
                                 </div>
                             </div>
@@ -114,7 +119,7 @@
 
                                 <div class="form-group">
                                     <label for="type_id">Type</label>
-                                    <select class="form-control @error('type_id') is-invalid @enderror" id="type_id" wire:model.defer="type_id">
+                                    <select class="form-control select2bs4 @error('type_id') is-invalid @enderror" id="type_id" wire:model.defer="type_id">
                                         <option value="">Choisir...</option>
                                         @foreach($types as $type)
                                             <option value="{{ $type->id }}">{{ $type->libelle }}</option>
