@@ -35,16 +35,15 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/', Dashboard::class)
     ->name('dashboard');
 
-     // Membre Management Routes
-     Route::get(('/membres'), ViewMembres::class)->name('membres')->middleware('permission:VIEW_MEMBRES');
-     Route::get(('/membres/create'), StoreMembres::class)->name('membres.create')->middleware('permission:INSERT_MEMBRES');
-     Route::get(('/membres/{membre}/edit'), StoreMembres::class)->name('membres.edit')->middleware('permission:UPDATE_MEMBRES');
-
+    // Membre Management Routes
+    Route::get(('/membres'), ViewMembres::class)->name('membres')->middleware('permission:VIEW_MEMBRES');
+    Route::get(('/membres/create'), StoreMembres::class)->name('membres.create')->middleware('permission:INSERT_MEMBRES');
+    Route::get(('/membres/{id}/edit/'), StoreMembres::class)->name('membres.edit')->middleware('permission:UPDATE_MEMBRES');
 
     // Role Management Routes
     Route::get(('/roles'), ViewRoles::class)->name('roles')->middleware('permission:VIEW_ROLES');
     Route::get(('/roles/create'), StoreRoles::class)->name('roles.create')->middleware('permission:INSERT_ROLES');
-    Route::get(('/roles/{id}/edit/'), StoreRoles::class)->name('roles.edit')->middleware('permission:UPDATE_ROLES');
+    Route::get(('/roles/{id}/edit'), StoreRoles::class)->name('roles.edit')->middleware('permission:UPDATE_ROLES');
 
     // User Management Routes
     Route::get(('/users'), ViewUsers::class)->name('users')->middleware('permission:VIEW_USERS');

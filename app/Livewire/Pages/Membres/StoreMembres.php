@@ -30,27 +30,27 @@ class StoreMembres extends Component
     public int $user_id;
     public int $type_id;
 
-    public function mount(Membre $membre = null)
+    public function mount($id = null)
     {
-        if ($membre->exists) {
-            $this->membre = $membre;
+        if ($id) {
+            $this->membre = Membre::findOrFail($id);
             $this->isEditMode = true;
-            $this->matriccule = $membre->matriccule;
-            $this->nom = $membre->nom;
-            $this->prenom = $membre->prenom;
-            $this->date_naissance = $membre->date_naissance;
-            $this->sexe = $membre->sexe;
-            $this->beneficiaire = $membre->beneficiaire;
-            $this->tuteur = $membre->tuteur;
-            $this->cni = $membre->cni;
-            $this->address = $membre->address;
-            $this->email = $membre->email;
-            $this->telephone1 = $membre->telephone1;
-            $this->telephone2 = $membre->telephone2;
-            $this->date_inscription = $membre->date_inscription;
-            $this->is_active = $membre->is_active;
-            $this->user_id = $membre->user_id;
-            $this->type_id = $membre->type_id;
+            $this->matriccule = $this->membre->matriccule;
+            $this->nom = $this->membre->nom;
+            $this->prenom = $this->membre->prenom;
+            $this->date_naissance = $this->membre->date_naissance;
+            $this->sexe = $this->membre->sexe;
+            $this->beneficiaire = $this->membre->beneficiaire;
+            $this->tuteur = $this->membre->tuteur;
+            $this->cni = $this->membre->cni;
+            $this->address = $this->membre->address;
+            $this->email = $this->membre->email;
+            $this->telephone1 = $this->membre->telephone1;
+            $this->telephone2 = $this->membre->telephone2;
+            $this->date_inscription = $this->membre->date_inscription;
+            $this->is_active = $this->membre->is_active;
+            $this->user_id = $this->membre->user_id;
+            $this->type_id = $this->membre->type_id;
         } else {
             $this->matriccule = $this->generateSequentialMatricule();
         }
@@ -84,12 +84,20 @@ class StoreMembres extends Component
             session()->flash('alert-success', 'Membre créé avec succès.');
         }
 
-        return redirect()->route('membres');
+        return redirectRoute('membres',navigate:true);
     }
 
     public function render()
     {
         $types = Type::all();
-        return view('livewire.pages.membres.store-membres', compact('types'))->layout('layouts.base', ['title' => 'Gestion des Membres']);
+        $query = Membre::query();
+
+        if ($this->isEditMode && $this->membre) {
+            $query->where('id', '!=', $this->membre->id);
+        }
+
+        $membres = $query->get();
+
+        return view('livewire.pages.membres.store-membres', compact('types', 'membres'))->layout('layouts.base', ['title' => 'Gestion des Membres']);
     }
 }
