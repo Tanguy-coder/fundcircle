@@ -2,33 +2,70 @@
 
 namespace App\Services;
 
+use App\Gateway\MembreRepositoryInterface;
 use App\Models\Membre;
 
 class MembreService
 {
+    protected $repository;
+    public function __construct(MembreRepositoryInterface $repository)
+    {
+        $this->repository = $repository;
+    }
+
     public function getAllMembres()
     {
-        return Membre::with('user', 'type')->get();
+        return $this->repository->getAll();
     }
-
-    public function getMembreById($membreId)
+    public function getMembreById(int $id)
     {
-        return Membre::with('user', 'type')->find($membreId);
+        return $this->repository->getById($id);
     }
-
     public function createMembre(array $data)
     {
-        return Membre::create($data);
+        return $this->repository->save($data);
+    }
+    public function updateMembre(int $id, array $data)
+    {
+        return $this->repository->update($id, $data);
+    }
+    public function deleteMembre(int $id)
+    {
+        return $this->repository->delete($id);
     }
 
-    public function updateMembre(Membre $membre, array $data)
+    public function getMembreWithCollecte(int $id)
     {
-        $membre->update($data);
-        return $membre;
+        return $this->repository->getByIdWithCollectes($id);
     }
 
-    public function deleteMembre(Membre $membre)
+    public function getMembreWithUser(int $id)
     {
-        $membre->delete();
+        return $this->repository->getByIdWithUser($id);
+    }
+
+    public function getMembreWithType(int $id)
+    {
+        return $this->repository->getByIdWithType($id);
+    }
+
+    public function getMembreWithAdhesions(int $id)
+    {
+        return $this->repository->getByIdWithAdhesions($id);
+    }
+
+    public function getMembreWithRestitutions(int $id)
+    {
+        return $this->repository->getByIdWithRestitutions($id);
+    }
+
+    public function getMembreWithTuteur(int $id)
+    {
+        return $this->repository->getByIdWithTuteur($id);
+    }
+
+    public function getMembreWithAllRelations(int $id)
+    {
+        return $this->repository->getByIdWithAllRelations($id);
     }
 }
