@@ -2,43 +2,55 @@
 
 namespace App\Services;
 
+use App\Gateway\RoleRepositoryInterface;
+use App\Http\Requests\StoreRoleRequest;
 use App\Models\Role;
+use App\Models\PermissionRole;
+use Illuminate\Database\Eloquent\Collection;
 
-class RoleService
-{
-    public function getAllRoles()
+class RoleService{
+
+    protected RoleRepositoryInterface $repository;
+
+    public function __construct(RoleRepositoryInterface $repository)
     {
-        return Role::all();
+        $this->repository = $repository;
     }
 
-    public function getRoleById($roleId)
+    public function getRoles(): Collection
     {
-        return Role::with('permissions')->find($roleId);
+        return $this->repository->getAll();
     }
 
-    public function createRole(array $data)
+    /**
+     * Create or update a role and sync its permissions.
+     *
+     * @param array $validatedData The array of validated data.
+     */
+    public function createOrUpdateRole(array $validatedData): Role
     {
-        $role = Role::create([
-            'nom' => $data['nom'],
-            'description' => $data['description'] ?? null,
-        ]);
-        $role->permissions()->sync($data['permission_ids'] ?? []);
+        $roleData = [
+            'nom' => $validatedData['nom'],
+            'description' => $validatedData['description'] ?? null,
+        ];
+
+        $permissionIds = $validatedData['permission_ids'] ?? [];
+
+        if (isset($validatedData['id'])) {
+            $role = $this->repository->update($validatedData['id'], $roleData);
+        } else {
+            $role = $this->repository->save($roleData);
+        }
+
+        // Sync the permissions for the role.
+        $role->permissions()->sync($permissionIds);
+
         return $role;
     }
 
-    public function updateRole(Role $role, array $data)
+    public function deleteRole(int $roleId): bool
     {
-        $role->update([
-            'nom' => $data['nom'],
-            'description' => $data['description'] ?? null,
-        ]);
-        $role->permissions()->sync($data['permission_ids'] ?? []);
-        return $role;
+        return $this->repository->delete($roleId);
     }
 
-    public function deleteRole(Role $role)
-    {
-        $role->permissions()->detach(); // Detach permissions before deleting the role
-        $role->delete();
-    }
 }

@@ -1,8 +1,8 @@
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
     <a href="{{ url('/') }}" wire:navigate class="brand-link d-flex align-items-center ">
-        <i class="fas fa-hand-holding-usd rounded-br-full brand-image  text-yellow-600" style="font-size: 43px; "></i>
-        <span class="brand-text font-weight-bold ml-2 text-yellow-600" style="font-size: 28px;">
+        <i class="fas fa-hand-holding-usd rounded-br-full brand-image  text-yellow-500" style="font-size: 43px; "></i>
+        <span class="brand-text font-weight-bold ml-2 text-yellow-500" style="font-size: 28px;">
             {{ config('app.name', 'Tontine') }}
         </span>
     </a>

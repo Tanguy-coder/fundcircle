@@ -20,16 +20,17 @@ class StoreTypeRequest extends FormRequest
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array|string>
      */
-    public function rules($typeId = null): array
+    public function rules(): array
     {
-        $typeId = $typeId ?? $this->route('id');
+        $typeId = $this->input('id');
 
         return [
+            'id' => ['nullable', 'exists:types,id'],
             'libelle' => [
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('types')->ignore($typeId),
+                Rule::unique('types', 'libelle')->ignore($typeId),
             ],
         ];
     }

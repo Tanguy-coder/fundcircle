@@ -2,33 +2,61 @@
 
 namespace App\Services;
 
+use App\Gateway\CollecteurRepositoryInterface;
 use App\Models\Collecteur;
+use Illuminate\Database\Eloquent\Collection;
 
 class CollecteurService
 {
-    public function getAllCollecteurs()
+    protected CollecteurRepositoryInterface $repository;
+
+    public function __construct(CollecteurRepositoryInterface $repository)
     {
-        return Collecteur::with('user')->get();
+        $this->repository = $repository;
     }
 
-    public function getCollecteurById($collecteurId)
+    public function getAllCollecteurs(): Collection
     {
-        return Collecteur::with('user')->find($collecteurId);
+        return $this->repository->getAll();
     }
 
-    public function createCollecteur(array $data)
+    public function getCollecteurById(int $id): ?Collecteur
     {
-        return Collecteur::create($data);
+        return $this->repository->getById($id);
     }
 
-    public function updateCollecteur(Collecteur $collecteur, array $data)
+    public function createCollecteur(array $data): Collecteur
     {
-        $collecteur->update($data);
-        return $collecteur;
+        return $this->repository->save($data);
     }
 
-    public function deleteCollecteur(Collecteur $collecteur)
+    public function updateCollecteur(int $id, array $data): Collecteur
     {
-        $collecteur->delete();
+        return $this->repository->update($id, $data);
+    }
+
+    public function deleteCollecteur(int $id): bool
+    {
+        return $this->repository->delete($id);
+    }
+
+    public function getCollecteurWithUser(int $id): ?Collecteur
+    {
+        return $this->repository->getByIdWithUser($id);
+    }
+
+    public function getCollecteurWithCollecteurProgs(int $id): ?Collecteur
+    {
+        return $this->repository->getByIdWithCollecteurProgs($id);
+    }
+
+    public function getCollecteurWithCollectes(int $id): ?Collecteur
+    {
+        return $this->repository->getByIdWithCollectes($id);
+    }
+
+    public function getCollecteurWithAllRelations(int $id): ?Collecteur
+    {
+        return $this->repository->getByIdWithAllRelations($id);
     }
 }

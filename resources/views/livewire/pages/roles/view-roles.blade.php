@@ -5,12 +5,10 @@
         <div class="container-fluid">
             <div class="card shadow-xs rounded-xl border-primary card-primary card-outline">
                 <div class="card-header  text-white text-right">
-                    @can('INSERT_ROLES')
                     <a href="{{ route('roles.create') }}" class="btn btn-primary" wire:navigate>
                         <i class="fas fa-plus-circle mr-1"></i>
                         Ajouter
                     </a>
-                    @endcan
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
@@ -33,16 +31,10 @@
                               <td class="text-center"><span class="badge badge-primary">{{ $role->permissions->count() }}</span> </td>
                               <td class="text-center">{{ $role->created_at->format('d/m/Y H:i') }}</td>
                               <td class="text-center"> {{-- Centering the action column content as well --}}
-                                  @can('UPDATE_ROLES')
+                                  {{-- Placeholder for edit action. Replace with actual route or Livewire method --}}
                                   <a href="{{ route('roles.edit',$role->id) }}" wire:navigate class="btn btn-sm btn-secondary">
                                       <i class="fas fa-edit"></i> Modifier
                                   </a>
-                                  @endcan
-                                  @can('DELETE_ROLES')
-                                  <button wire:click="deleteRole({{ $role->id }})" wire:confirm="Êtes-vous sûr de vouloir supprimer ce rôle ?" class="btn btn-danger btn-sm">
-                                      <i class="fas fa-trash"></i> Supprimer
-                                  </button>
-                                  @endcan
                               </td>
                             </tr>
                             @empty

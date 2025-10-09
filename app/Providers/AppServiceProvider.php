@@ -26,7 +26,70 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(
+            \App\Gateway\AdhesionRepositoryInterface::class,
+            \App\Repository\AdhesionRepository::class
+        );
+
+        $this->app->bind(
+            \App\Gateway\MembreRepositoryInterface::class,
+            \App\Repository\MembreRepository::class
+        );
+
+        $this->app->bind(
+            \App\Gateway\CollecteRepositoryInterface::class,
+            \App\Repository\CollecteRepository::class
+        );
+
+        $this->app->bind(
+            \App\Gateway\RestitutionRepositoryInterface::class,
+            \App\Repository\RestitutionRepository::class
+        );
+
+        $this->app->bind(
+            \App\Gateway\CycleRepositoryInterface::class,
+            \App\Repository\CycleRepository::class
+        );
+
+        $this->app->bind(
+            \App\Gateway\SeanceRepositoryInterface::class,
+            \App\Repository\SeanceRepository::class
+        );
+
+        $this->app->bind(
+            \App\Gateway\UserRepositoryInterface::class,
+            \App\Repository\UserRepository::class
+        );
+
+        $this->app->bind(
+            \App\Gateway\RoleRepositoryInterface::class,
+            \App\Repository\RoleRepository::class
+        );
+
+        $this->app->bind(
+            \App\Gateway\CollecteurRepositoryInterface::class,
+            \App\Repository\CollecteurRepository::class
+        );
+
+        $this->app->bind(
+            \App\Gateway\CollecteurProgRepositoryInterface::class,
+            \App\Repository\CollecteurProgRepository::class
+        );
+
+        $this->app->bind(
+            \App\Gateway\PermissionRepositoryInterface::class,
+            \App\Repository\PermissionRepository::class
+        );
+
+        $this->app->bind(
+            \App\Gateway\TypeRepositoryInterface::class,
+            \App\Repository\TypeRepository::class
+        );
+
+        $this->app->bind(
+            \App\Gateway\ActionLogRepositoryInterface::class,
+            \App\Repository\ActionLogRepository::class
+        );
     }
 
     /**

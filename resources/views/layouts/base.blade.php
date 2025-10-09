@@ -49,7 +49,5 @@
         @yield('extra-js')
         @stack('scripts') {{-- This will render pushed scripts --}}
         @livewireScripts
-        @livewireScriptConfig
-
     </body>
 </html>

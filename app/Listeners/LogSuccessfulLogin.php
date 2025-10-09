@@ -21,7 +21,7 @@ class LogSuccessfulLogin
      */
     public function handle(Login $event): void
     {
-        $username = $event->user->telephone1 ?? $event->user->email;
+        $username = $event->user->name ?? $event->user->email;
         $ip = $this->request->ip();
         $hostname = gethostbyaddr($ip);
 

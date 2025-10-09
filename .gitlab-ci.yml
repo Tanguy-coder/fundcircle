@@ -6,8 +6,99 @@
 # Note that environment variables can be set in several places
 # See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
 stages:
-- test
+  - build
+  - test
+  - deploy
+
+composer_install:
+  stage: build
+  image: php:8.2-fpm-alpine # Utilisation d'une image PHP avec FPM et Alpine
+  script:
+    - apk add git # Installer git si l'image alpine ne l'a pas
+    - composer install --prefer-dist --no-ansi --no-interaction --no-progress --optimize-autoloader
+  artifacts:
+    paths:
+      - vendor/
+    expire_in: 1 day
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - vendor/
+
+npm_install:
+  stage: build
+  image: node:lts-alpine # Utilisation d'une image Node.js
+  script:
+    - npm ci # Utiliser npm ci pour des builds reproductibles
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 day
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - node_modules/
+
+npm_build:
+  stage: build
+  image: node:lts-alpine
+  script:
+    - npm run build # Exécuter le script de build défini dans package.json (Vite)
+  dependencies:
+    - npm_install
+  artifacts:
+    paths:
+      - public/build/
+    expire_in: 1 day
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - node_modules/
+    policy: pull
+
+phpunit_tests:
+  stage: test
+  image: php:8.2-fpm-alpine
+  script:
+    - apk add git # Installer git si l'image alpine ne l'a pas
+    - cp .env.example .env # Copier le fichier .env.example pour les tests
+    - php artisan key:generate # Générer une clé d'application
+    - php artisan migrate --force # Exécuter les migrations pour la base de données de test
+    - vendor/bin/phpunit # Exécuter les tests PHPUnit
+  dependencies:
+    - composer_install
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - vendor/
+    policy: pull
+
 sast:
   stage: test
 include:
-- template: Security/SAST.gitlab-ci.yml
+  - template: Security/SAST.gitlab-ci.yml
+
+secret_detection:
+  stage: test
+  include:
+    - template: Security/Secret-Detection.gitlab-ci.yml
+
+dependency_scanning:
+  stage: test
+  include:
+    - template: Security/Dependency-Scanning.gitlab-ci.yml
+
+php_lint:
+  stage: test
+  image: php:8.2-fpm-alpine
+  script:
+    - apk add git # Installer git si l'image alpine ne l'a pas
+    - composer install --prefer-dist --no-ansi --no-interaction --no-progress --optimize-autoloader
+    - vendor/bin/pint --test # Exécuter Laravel Pint en mode test
+  dependencies:
+    - composer_install
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - vendor/
+    policy: pull

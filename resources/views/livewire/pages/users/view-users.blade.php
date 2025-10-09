@@ -8,11 +8,9 @@
                         <div class="card-header">
                             <h3 class="card-title">Liste des Utilisateurs</h3>
                             <div class="card-tools">
-                                @can('INSERT_USERS')
                                 <a href="{{ route('users.create') }}" wire:navigate class="btn btn-primary btn-sm">
                                     <i class="fas fa-plus-circle mr-1"></i> Ajouter
                                 </a>
-                                @endcan
                             </div>
                         </div>
                         <div class="card-body">
@@ -41,12 +39,8 @@
                                                     @endforeach
                                                 </td>
                                                 <td class="text-center">
-                                                    @can('UPDATE_USERS')
                                                     <a href="{{ route('users.edit', $user->id) }}" wire:navigate class="btn btn-warning btn-sm"><i class="fas fa-edit"></i></a>
-                                                    @endcan
-                                                    @can('DELETE_USERS')
-                                                    <button wire:click="deleteUser({{ $user->id }})" wire:confirm="Êtes-vous sûr de vouloir supprimer cet utilisateur ?" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
-                                                    @endcan
+                                                    {{-- <button wire:click="deleteUser({{ $user->id }})" class="btn btn-danger btn-sm" onclick="confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?') || event.stopImmediatePropagation()"><i class="fas fa-trash"></i></button> --}}
                                                 </td>
                                             </tr>
                                         @empty
