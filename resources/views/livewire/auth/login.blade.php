@@ -55,7 +55,7 @@ new #[Layout('layouts.base')] class extends Component
     <div class="card shadow-lg border-info bounce">
         <!-- En-tête avec gradient -->
         <div class="card-header bg-info text-white text-center py-4" style="background: linear-gradient(to right, #0891b2, #083eb2) !important;">
-            <i class="fas fa-hand-holding-usd rounded-br-full brand-image  text-yellow-500" style="font-size: 55px; "></i>
+            <i class="fas fa-hand-holding-usd rounded-br-full brand-image  text-yellow-600" style="font-size: 55px; "></i>
             <h2 class="h4 mb-3 mt-3 font-weight-semibold text-warning">Connexion à {{ config('app.name', 'Tontine') }}</h2>
             <p class="mb-0 small">Accédez à votre espace personnel</p>
         </div>

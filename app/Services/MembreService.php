@@ -2,70 +2,33 @@
 
 namespace App\Services;
 
-use App\Gateway\MembreRepositoryInterface;
 use App\Models\Membre;
 
 class MembreService
 {
-    protected $repository;
-    public function __construct(MembreRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
     public function getAllMembres()
     {
-        return $this->repository->getAll();
+        return Membre::with('user', 'type')->get();
     }
-    public function getMembreById(int $id)
+
+    public function getMembreById($membreId)
     {
-        return $this->repository->getById($id);
+        return Membre::with('user', 'type')->find($membreId);
     }
+
     public function createMembre(array $data)
     {
-        return $this->repository->save($data);
-    }
-    public function updateMembre(int $id, array $data)
-    {
-        return $this->repository->update($id, $data);
-    }
-    public function deleteMembre(int $id)
-    {
-        return $this->repository->delete($id);
+        return Membre::create($data);
     }
 
-    public function getMembreWithCollecte(int $id)
+    public function updateMembre(Membre $membre, array $data)
     {
-        return $this->repository->getByIdWithCollectes($id);
+        $membre->update($data);
+        return $membre;
     }
 
-    public function getMembreWithUser(int $id)
+    public function deleteMembre(Membre $membre)
     {
-        return $this->repository->getByIdWithUser($id);
-    }
-
-    public function getMembreWithType(int $id)
-    {
-        return $this->repository->getByIdWithType($id);
-    }
-
-    public function getMembreWithAdhesions(int $id)
-    {
-        return $this->repository->getByIdWithAdhesions($id);
-    }
-
-    public function getMembreWithRestitutions(int $id)
-    {
-        return $this->repository->getByIdWithRestitutions($id);
-    }
-
-    public function getMembreWithTuteur(int $id)
-    {
-        return $this->repository->getByIdWithTuteur($id);
-    }
-
-    public function getMembreWithAllRelations(int $id)
-    {
-        return $this->repository->getByIdWithAllRelations($id);
+        $membre->delete();
     }
 }

@@ -2,61 +2,33 @@
 
 namespace App\Services;
 
-use App\Gateway\CollecteurRepositoryInterface;
 use App\Models\Collecteur;
-use Illuminate\Database\Eloquent\Collection;
 
 class CollecteurService
 {
-    protected CollecteurRepositoryInterface $repository;
-
-    public function __construct(CollecteurRepositoryInterface $repository)
+    public function getAllCollecteurs()
     {
-        $this->repository = $repository;
+        return Collecteur::with('user')->get();
     }
 
-    public function getAllCollecteurs(): Collection
+    public function getCollecteurById($collecteurId)
     {
-        return $this->repository->getAll();
+        return Collecteur::with('user')->find($collecteurId);
     }
 
-    public function getCollecteurById(int $id): ?Collecteur
+    public function createCollecteur(array $data)
     {
-        return $this->repository->getById($id);
+        return Collecteur::create($data);
     }
 
-    public function createCollecteur(array $data): Collecteur
+    public function updateCollecteur(Collecteur $collecteur, array $data)
     {
-        return $this->repository->save($data);
+        $collecteur->update($data);
+        return $collecteur;
     }
 
-    public function updateCollecteur(int $id, array $data): Collecteur
+    public function deleteCollecteur(Collecteur $collecteur)
     {
-        return $this->repository->update($id, $data);
-    }
-
-    public function deleteCollecteur(int $id): bool
-    {
-        return $this->repository->delete($id);
-    }
-
-    public function getCollecteurWithUser(int $id): ?Collecteur
-    {
-        return $this->repository->getByIdWithUser($id);
-    }
-
-    public function getCollecteurWithCollecteurProgs(int $id): ?Collecteur
-    {
-        return $this->repository->getByIdWithCollecteurProgs($id);
-    }
-
-    public function getCollecteurWithCollectes(int $id): ?Collecteur
-    {
-        return $this->repository->getByIdWithCollectes($id);
-    }
-
-    public function getCollecteurWithAllRelations(int $id): ?Collecteur
-    {
-        return $this->repository->getByIdWithAllRelations($id);
+        $collecteur->delete();
     }
 }

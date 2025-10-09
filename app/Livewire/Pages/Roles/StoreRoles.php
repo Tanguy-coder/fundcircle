@@ -22,6 +22,12 @@ class StoreRoles extends Component
     public bool $selectAll = false;
     public ?int $id = null;
 
+    protected RoleService $roleService;
+
+    public function boot(RoleService $roleService)
+    {
+        $this->roleService = $roleService;
+    }
 
     public function mount($id = null)
     {
@@ -32,12 +38,15 @@ class StoreRoles extends Component
             $this->nom = $this->role->nom;
             $this->description = $this->role->description;
             $this->selectedPermissions = $this->role->permissions->pluck('id')->map(fn ($id) => (string) $id)->toArray();
+            $this->authorize('update', $this->role);
+        } else {
+            $this->authorize('create', Role::class);
         }
     }
 
     public function backtoList()
     {
-        return redirectToRoute('roles');
+        return $this->redirectRoute('roles', navigate: true);
     }
 
     public function updatedSelectedPermissions()
@@ -56,6 +65,12 @@ class StoreRoles extends Component
 
     public function saveRole()
     {
+        if ($this->isEditMode) {
+            $this->authorize('update', $this->role);
+        } else {
+            $this->authorize('create', Role::class);
+        }
+
         $rules = [
             'nom' => [
                 'required',
@@ -71,15 +86,19 @@ class StoreRoles extends Component
         $validatedData = $this->validate($rules);
 
         $serviceData = [
-            'id' => $this->role?->id,
             'nom' => $validatedData['nom'],
             'description' => $validatedData['description'],
             'permission_ids' => $validatedData['selectedPermissions'],
         ];
 
-        RoleService::createOrUpdateRole($serviceData);
+        if ($this->isEditMode) {
+            $this->roleService->updateRole($this->role, $serviceData);
+            session()->flash('alert-success', 'Le rôle ' . $serviceData['nom'] . ' a été mis à jour avec succès');
+        } else {
+            $this->roleService->createRole($serviceData);
+            session()->flash('alert-success', 'Le rôle ' . $serviceData['nom'] . ' a été créé avec succès');
+        }
 
-        session()->flash('alert-success', 'Le rôle ' . $serviceData['nom'] . ' a été créé avec succès');
         return $this->redirectRoute('roles', navigate: true);
     }
 

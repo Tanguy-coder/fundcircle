@@ -20,28 +20,28 @@ class StoreCollecteurRequest extends FormRequest
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array|string>
      */
-    public function rules(): array
+    public function rules($collecteurId = null): array
     {
-        $collecteurId = $this->input('id');
+        $collecteurId = $collecteurId ?? $this->route('id');
 
         return [
-            'id' => ['nullable', 'exists:collecteurs,id'],
             'nom' => ['required', 'string', 'max:255'],
             'prenom' => ['required', 'string', 'max:255'],
             'email' => [
                 'nullable',
+                'string',
                 'email',
                 'max:255',
-                Rule::unique('collecteurs', 'email')->ignore($collecteurId),
+                Rule::unique('collecteurs')->ignore($collecteurId),
             ],
             'telephone1' => [
                 'required',
                 'string',
-                'max:255',
-                Rule::unique('collecteurs', 'telephone1')->ignore($collecteurId),
+                'max:20',
+                Rule::unique('collecteurs')->ignore($collecteurId),
             ],
-            'telephone2' => ['nullable', 'string', 'max:255'],
-            'is_active' => ['boolean'],
+            'telephone2' => ['nullable', 'string', 'max:20'],
+            'is_active' => ['required', 'boolean'],
             'user_id' => ['required', 'exists:users,id'],
         ];
     }
