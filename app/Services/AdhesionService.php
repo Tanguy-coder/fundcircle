@@ -4,37 +4,38 @@ namespace App\Services;
 
 use App\Gateway\AdhesionRepositoryInterface;
 use App\Models\Adhesion;
+use Illuminate\Database\Eloquent\Collection;
 
 class AdhesionService
 {
-    /**
-     * Create a new class instance.
-     */
     protected AdhesionRepositoryInterface $repository;
+
     public function __construct(AdhesionRepositoryInterface $repository)
     {
         $this->repository = $repository;
     }
 
-    public function getAllAdhesions()
+    public function getAllAdhesions(): Collection
     {
         return $this->repository->getAll();
     }
 
-    public function show($id)
+    public function getAdhesionById(int $id): ?Adhesion
     {
         return $this->repository->getById($id);
     }
 
-        return $this->repository->save($adhesion);
-    }
-
-    public function update($id, $adhesion)
+    public function createAdhesion(array $data): Adhesion
     {
-        return $this->repository->update($id, $adhesion);
+        return $this->repository->save($data);
     }
 
-    public function delete($id)
+    public function updateAdhesion(int $id, array $data): Adhesion
+    {
+        return $this->repository->update($id, $data);
+    }
+
+    public function deleteAdhesion(int $id): bool
     {
         return $this->repository->delete($id);
     }

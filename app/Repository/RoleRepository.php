@@ -27,18 +27,32 @@ class RoleRepository implements RoleRepositoryInterface
 
     public function save(array $data): Role
     {
-        return $this->model->create($data);
+        $role = $this->model->create($data);
+        if (isset($data['permission_ids'])) {
+            $role->permissions()->sync($data['permission_ids']);
+        }
+        return $role;
     }
 
     public function update(int $id, array $data): Role
     {
         $role = $this->model->findOrFail($id);
         $role->update($data);
+        if (isset($data['permission_ids'])) {
+            $role->permissions()->sync($data['permission_ids']);
+        }
         return $role;
     }
 
     public function delete(int $id): bool
     {
-        return $this->model->findOrFail($id)->delete();
+        $role = $this->model->findOrFail($id);
+        $role->permissions()->detach();
+        return $role->delete();
+    }
+
+    public function getByIdWithPermissions(int $id): ?Role
+    {
+        return $this->model->with('permissions')->find($id);
     }
 }

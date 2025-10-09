@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Gateway\UserRepositoryInterface;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Hash;
 
 class UserRepository implements UserRepositoryInterface
 {
@@ -27,19 +28,36 @@ class UserRepository implements UserRepositoryInterface
 
     public function save(array $data): User
     {
-        return $this->model->create($data);
+        if (isset($data['password'])) {
+            $data['password'] = Hash::make($data['password']);
+        }
+        $user = $this->model->create($data);
+        if (isset($data['role_ids'])) {
+            $user->roles()->sync($data['role_ids']);
+        }
+        return $user;
     }
 
     public function update(int $id, array $data): User
     {
         $user = $this->model->findOrFail($id);
+        if (!empty($data['password'])) {
+            $data['password'] = Hash::make($data['password']);
+        } else {
+            unset($data['password']);
+        }
         $user->update($data);
+        if (isset($data['role_ids'])) {
+            $user->roles()->sync($data['role_ids']);
+        }
         return $user;
     }
 
     public function delete(int $id): bool
     {
-        return $this->model->findOrFail($id)->delete();
+        $user = $this->model->findOrFail($id);
+        $user->roles()->detach();
+        return $user->delete();
     }
 
     public function getByIdWithRoles(int $id): ?User
