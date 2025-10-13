@@ -9,7 +9,7 @@ class ViewActionLogs extends Component
 {
     public function render()
     {
-        $actionLogs = ActionLog::all(); // Fetch all action logs
+        $actionLogs = ActionLog::latest()->get(); // Fetch all action logs, ordered by latest first
 
         return view('livewire.pages.action-logs.view-action-logs', [
             'actionLogs' => $actionLogs,

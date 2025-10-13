@@ -13,13 +13,13 @@ class StoreMembres extends Component
     public ?Membre $membre = null;
     public bool $isEditMode = false;
 
-    public string $matriccule = '';
+    public string $matricule = '';
     public string $nom = '';
     public string $prenom = '';
     public string $date_naissance = '';
     public string $sexe = '';
     public string $beneficiaire = '';
-    public ?int $tuteur = null;
+    public ?string $tuteur = null;
     public string $cni = '';
     public string $address = '';
     public string $email = '';
@@ -28,14 +28,14 @@ class StoreMembres extends Component
     public string $date_inscription = '';
     public bool $is_active = true;
     public int $user_id;
-    public int $type_id;
+    public ?int $type_id = null;
 
     public function mount($id = null)
     {
         if ($id) {
             $this->membre = Membre::findOrFail($id);
             $this->isEditMode = true;
-            $this->matriccule = $this->membre->matriccule;
+            $this->matricule = $this->membre->matricule;
             $this->nom = $this->membre->nom;
             $this->prenom = $this->membre->prenom;
             $this->date_naissance = $this->membre->date_naissance;
@@ -52,7 +52,7 @@ class StoreMembres extends Component
             $this->user_id = $this->membre->user_id;
             $this->type_id = $this->membre->type_id;
         } else {
-            $this->matriccule = $this->generateSequentialMatricule();
+            $this->matricule = $this->generateSequentialMatricule();
         }
         $this->user_id = auth()->id();
     }
@@ -76,20 +76,30 @@ class StoreMembres extends Component
 
         $validated = $this->validate($request->rules());
 
+        // Ensure tuteur is null if empty, not an empty string
+        if (empty($validated['tuteur'])) {
+            $validated['tuteur'] = null;
+        }
+
+        $validated['nom'] = strtoupper($validated['nom']);
+
         if ($this->isEditMode) {
+            // Remove matricule from validated data if in edit mode
+            unset($validated['matricule']);
             $membreService->updateMembre($this->membre, $validated);
             session()->flash('alert-success', 'Membre mis à jour avec succès.');
         } else {
+
             $membreService->createMembre($validated);
             session()->flash('alert-success', 'Membre créé avec succès.');
         }
 
-        return redirectRoute('membres',navigate:true);
+        return $this->redirectRoute('membres',navigate:true);
     }
 
     public function render()
     {
-        $types = Type::all();
+        $types = Type::where('is_active', true)->get();
         $query = Membre::query();
 
         if ($this->isEditMode && $this->membre) {

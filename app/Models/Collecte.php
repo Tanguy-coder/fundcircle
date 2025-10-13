@@ -2,39 +2,45 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Collecte extends Model
 {
-    protected $fillable = ['adhesion_id', 'membre_id', 'collecteur_id', 'seance_id', 'montant', 'user_id'];
+    use HasFactory;
 
-    public function adhesion()
+    protected $fillable = [
+        'adhesion_id',
+        'membre_id',
+        'collecteur_id',
+        'seance_id',
+        'montant',
+        'user_id',
+    ];
+
+    public function adhesion(): BelongsTo
     {
         return $this->belongsTo(Adhesion::class);
     }
 
-    public function membre()
+    public function membre(): BelongsTo
     {
         return $this->belongsTo(Membre::class);
     }
 
-    public function collecteur()
+    public function collecteur(): BelongsTo
     {
         return $this->belongsTo(Collecteur::class);
     }
 
-    public function seance()
+    public function seance(): BelongsTo
     {
         return $this->belongsTo(Seance::class);
     }
 
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function restitution()
-    {
-        return $this->belongsTo(Restitution::class);
     }
 }

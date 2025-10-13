@@ -10,12 +10,12 @@ class UserService
 {
     public function getAllUsers()
     {
-        return User::all();
+        return User::query()->get();
     }
 
     public function getUserById($userId)
     {
-        return User::find($userId);
+        return User::query()->find($userId);
     }
 
     public function createUser(array $data)

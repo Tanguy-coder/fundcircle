@@ -2,29 +2,38 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CollecteurProg extends Model
 {
-    protected $fillable = ['collecteur_id', 'type_id', 'cycle_id'];
+    use HasFactory;
 
-    public function collecteur()
+    protected $fillable = [
+        'collecteur_id',
+        'type_id',
+        'cycle_id',
+        'user_id',
+    ];
+
+    public function collecteur(): BelongsTo
     {
         return $this->belongsTo(Collecteur::class);
     }
 
-    public function type()
+    public function type(): BelongsTo
     {
         return $this->belongsTo(Type::class);
     }
 
-    public function cycle()
+    public function cycle(): BelongsTo
     {
         return $this->belongsTo(Cycle::class);
     }
 
-    public function collectes()
+    public function user(): BelongsTo
     {
-        return $this->hasMany(Collecte::class);
+        return $this->belongsTo(User::class);
     }
 }

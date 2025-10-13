@@ -28,12 +28,12 @@
                 <form wire:submit.prevent="store">
                     <div class="card-body">
                         <div class="form-group">
-                            <label for="nom">Nom</label>
+                            <label for="nom">Nom <span class="text-danger">*</span></label>
                             <input type="text" class="form-control @error('nom') is-invalid @enderror" id="nom" placeholder="Entrez le nom" wire:model.defer="nom">
                             @error('nom') <span class="text-danger">{{ $message }}</span> @enderror
                         </div>
                         <div class="form-group">
-                            <label for="prenom">Prénom</label>
+                            <label for="prenom">Prénom <span class="text-danger">*</span></label>
                             <input type="text" class="form-control @error('prenom') is-invalid @enderror" id="prenom" placeholder="Entrez le prénom" wire:model.defer="prenom">
                             @error('prenom') <span class="text-danger">{{ $message }}</span> @enderror
                         </div>
@@ -43,7 +43,7 @@
                             @error('email') <span class="text-danger">{{ $message }}</span> @enderror
                         </div>
                         <div class="form-group">
-                            <label for="telephone1">Téléphone 1</label>
+                            <label for="telephone1">Téléphone 1 <span class="text-danger">*</span></label>
                             <input type="text" class="form-control @error('telephone1') is-invalid @enderror" id="telephone1" placeholder="Entrez le téléphone principal" wire:model.defer="telephone1">
                             @error('telephone1') <span class="text-danger">{{ $message }}</span> @enderror
                         </div>

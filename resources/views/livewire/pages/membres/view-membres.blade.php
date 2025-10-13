@@ -23,6 +23,8 @@
                                             <th class="text-center">Matricule</th>
                                             <th class="text-center">Nom</th>
                                             <th class="text-center">Prénom</th>
+                                            <th class="text-center">Tuteur</th>
+                                            <th class="text-center">Bénéficiaire</th>
                                             <th class="text-center">Email</th>
                                             <th class="text-center">Téléphone</th>
                                             <th class="text-center">Type</th>
@@ -33,12 +35,14 @@
                                     <tbody>
                                         @forelse ($membres as $membre)
                                             <tr>
-                                                <td>{{ $membre->matriccule }}</td>
+                                                <td>{{ $membre->matricule }}</td>
                                                 <td>{{ $membre->nom }}</td>
                                                 <td>{{ $membre->prenom }}</td>
+                                                <td>{{ $membre->tuteur->nom ?? 'N/A' }}</td>
+                                                <td>{{ $membre->beneficiaire }}</td>
                                                 <td>{{ $membre->email }}</td>
                                                 <td>{{ $membre->telephone1 }}</td>
-                                                <td class="text-center">{{ $membre->type->nom }}</td>
+                                                <td class="text-center">{{ $membre->type->libelle }}</td>
                                                 <td class="text-center">{{ $membre->is_active ? 'Oui' : 'Non' }}</td>
                                                 <td class="text-center">
                                                     @can('UPDATE_MEMBRES')
@@ -51,7 +55,7 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="8" class="text-center">Aucun membre trouvé.</td>
+                                                <td colspan="10" class="text-center">Aucun membre trouvé.</td>
                                             </tr>
                                         @endforelse
                                     </tbody>

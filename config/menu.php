@@ -13,17 +13,18 @@ return [
         'icon' => 'fas fa-users',
         'allowedTo' => ['VIEW_MEMBRES'],
     ],
-    [
-        'text' => 'Adhesions',
-        'url'  => '/adhesions',
-        'icon' => 'fas fa-user-plus',
-        'allowedTo' => ['VIEW_ADHESIONS'],
-    ],
+
     [
         'text' => 'Cycles',
         'url'  => '/cycles',
         'icon' => 'fas fa-sync-alt',
         'allowedTo' => ['VIEW_CYCLES'],
+    ],
+    [
+        'text' => 'Adhesions',
+        'url'  => '/adhesions',
+        'icon' => 'fas fa-user-plus',
+        'allowedTo' => ['VIEW_ADHESIONS'],
     ],
     [
         'text' => 'Séances',
@@ -32,16 +33,16 @@ return [
         'allowedTo' => ['VIEW_SEANCES'],
     ],
     [
-        'text' => 'Collectes',
-        'url'  => '/collectes',
-        'icon' => 'fas fa-hand-holding-usd',
-        'allowedTo' => ['VIEW_COLLECTES'],
-    ],
-    [
         'text' => 'Prog Collecteur',
         'url'  => '/collecteur-progs',
         'icon' => 'fas fa-calendar-check',
         'allowedTo' => ['VIEW_COLLECTEUR_PROGS'],
+    ],
+    [
+        'text' => 'Collectes',
+        'url'  => '/collectes',
+        'icon' => 'fas fa-hand-holding-usd',
+        'allowedTo' => ['VIEW_COLLECTES'],
     ],
     [
         'text' => 'Restitutions',
@@ -55,7 +56,7 @@ return [
         'allowedTo' => ['VIEW_SETTINGS'], // A general permission for the settings menu
         'submenu' => [
             [
-                'text' => 'Types',
+                'text' => 'Ministères',
                 'url'  => '/types',
                 'icon' => 'fas fa-tags',
                 'allowedTo' => ['VIEW_TYPES'],

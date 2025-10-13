@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Membre extends Model
 {
-    protected $fillable = ['matriccule', 'nom', 'prenom', 'date_naissance', 'sexe', 'beneficiaire', 'tuteur', 'cni', 'address', 'email', 'telephone1', 'telephone2', 'date_inscription', 'is_active', 'user_id', 'type_id'];
+    protected $fillable = ['matricule', 'nom', 'prenom', 'date_naissance', 'sexe', 'beneficiaire', 'tuteur', 'cni', 'address', 'email', 'telephone1', 'telephone2', 'date_inscription', 'is_active', 'user_id', 'type_id'];
 
     public function user()
     {
@@ -35,7 +35,7 @@ class Membre extends Model
 
     public function tuteur()
     {
-        return $this->belongsTo(Membre::class,'tuteur');
+        return $this->belongsTo(Membre::class, 'tuteur', 'matricule');
     }
 
 }

@@ -76,9 +76,15 @@ return [
         ['id' => 47, 'nom' => 'Ajouter des Programmations Collecteur', 'code' => 'INSERT_COLLECTEUR_PROGS', 'description' => 'Ajouter de nouvelles programmations de collecteurs'],
         ['id' => 48, 'nom' => 'Modifier les Programmations Collecteur', 'code' => 'UPDATE_COLLECTEUR_PROGS', 'description' => 'Modifier les programmations de collecteurs existantes'],
         ['id' => 49, 'nom' => 'Supprimer les Programmations Collecteur', 'code' => 'DELETE_COLLECTEUR_PROGS', 'description' => 'Supprimer des programmations de collecteurs'],
-        
+
+        // Restitutions
+        ['id' => 52, 'nom' => 'Voir les Restitutions', 'code' => 'VIEW_RESTITUTIONS', 'description' => 'Voir toutes les restitutions'],
+        ['id' => 53, 'nom' => 'Ajouter des Restitutions', 'code' => 'INSERT_RESTITUTIONS', 'description' => 'Ajouter de nouvelles restitutions'],
+        ['id' => 54, 'nom' => 'Modifier les Restitutions', 'code' => 'UPDATE_RESTITUTIONS', 'description' => 'Modifier les restitutions existantes'],
+        ['id' => 55, 'nom' => 'Supprimer les Restitutions', 'code' => 'DELETE_RESTITUTIONS', 'description' => 'Supprimer des restitutions'],
+
         // Settings
-        ['id' => 50, 'nom' => 'Voir les Paramètres', 'code' => 'VIEW_SETTINGS', 'description' => 'Voir la page des paramètres'],
+        ['id' => 50, 'nom' => 'Voir le Tableau de bord', 'code' => 'VIEW_DASHBOARD', 'description' => 'Voir la page du tableau de bord'],
 
         // Custom Role Management Permission
         ['id' => 51, 'nom' => 'Gérer les Rôles', 'code' => 'MANAGE_ROLES', 'description' => 'Créer, modifier et supprimer des rôles'],

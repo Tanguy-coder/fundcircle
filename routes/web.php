@@ -13,6 +13,13 @@ use App\Livewire\Pages\Users\StoreUsers;
 use App\Livewire\Pages\Membres\ViewMembres;
 use App\Livewire\Pages\Membres\StoreMembres;
 use App\Livewire\Pages\ActionLogs\ViewActionLogs;
+use App\Livewire\Pages\Cycles\ViewCycles;
+use App\Livewire\Pages\Cycles\StoreCycles;
+use App\Livewire\Pages\Seances\ViewSeances;
+use App\Livewire\Pages\Seances\StoreSeances;
+use App\Livewire\Pages\Collectes\ViewCollectes; // Added
+use App\Livewire\Pages\Collectes\StoreCollectes; // Added
+use App\Livewire\Pages\Collectes\EditCollectes; // Added
 
 /*
 |--------------------------------------------------------------------------
@@ -40,6 +47,16 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get(('/membres/create'), StoreMembres::class)->name('membres.create')->middleware('permission:INSERT_MEMBRES');
     Route::get(('/membres/{id}/edit/'), StoreMembres::class)->name('membres.edit')->middleware('permission:UPDATE_MEMBRES');
 
+    // Seance Management Routes
+    Route::get(('/seances'), ViewSeances::class)->name('seances')->middleware('permission:VIEW_SEANCES');
+    Route::get(('/seances/create'), StoreSeances::class)->name('seances.create')->middleware('permission:INSERT_SEANCES');
+    Route::get(('/seances/{id}/edit'), StoreSeances::class)->name('seances.edit')->middleware('permission:UPDATE_SEANCES');
+
+    // Cycle Management Routes
+    Route::get(('/cycles'), ViewCycles::class)->name('cycles')->middleware('permission:VIEW_CYCLES');
+    Route::get(('/cycles/create'), StoreCycles::class)->name('cycles.create')->middleware('permission:INSERT_CYCLES');
+    Route::get(('/cycles/{id}/edit'), StoreCycles::class)->name('cycles.edit')->middleware('permission:UPDATE_CYCLES');
+
     // Role Management Routes
     Route::get(('/roles'), ViewRoles::class)->name('roles')->middleware('permission:VIEW_ROLES');
     Route::get(('/roles/create'), StoreRoles::class)->name('roles.create')->middleware('permission:INSERT_ROLES');
@@ -59,6 +76,31 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get(('/collecteurs'), \App\Livewire\Pages\Collecteurs\ViewCollecteurs::class)->name('collecteurs')->middleware('permission:VIEW_COLLECTEURS');
     Route::get(('/collecteurs/create'), \App\Livewire\Pages\Collecteurs\StoreCollecteurs::class)->name('collecteurs.create')->middleware('permission:INSERT_COLLECTEURS');
     Route::get(('/collecteurs/{id}/edit'), \App\Livewire\Pages\Collecteurs\StoreCollecteurs::class)->name('collecteurs.edit')->middleware('permission:UPDATE_COLLECTEURS');
+
+    // Adhesion Management Routes
+    Route::get(('/adhesions'), \App\Livewire\Pages\Adhesions\ViewAdhesions::class)->name('adhesions')->middleware('permission:VIEW_ADHESIONS');
+    Route::get(('/adhesions/create'), \App\Livewire\Pages\Adhesions\StoreAdhesions::class)->name('adhesions.create')->middleware('permission:INSERT_ADHESIONS');
+    Route::get(('/adhesions/{id}/edit'), \App\Livewire\Pages\Adhesions\StoreAdhesions::class)->name('adhesions.edit')->middleware('permission:UPDATE_ADHESIONS');
+
+    // Seance Management Routes
+    Route::get(('/seances'), \App\Livewire\Pages\Seances\ViewSeances::class)->name('seances')->middleware('permission:VIEW_SEANCES');
+    Route::get(('/seances/create'), \App\Livewire\Pages\Seances\StoreSeances::class)->name('seances.create')->middleware('permission:INSERT_SEANCES');
+    Route::get(('/seances/{id}/edit'), \App\Livewire\Pages\Seances\StoreSeances::class)->name('seances.edit')->middleware('permission:UPDATE_SEANCES');
+
+    // Prog Collecteurs Management Routes
+    Route::get(('/collecteur-progs'), \App\Livewire\Pages\ProgCollecteurs\ViewProgCollecteurs::class)->name('prog-collecteurs')->middleware('permission:VIEW_COLLECTEUR_PROGS');
+    Route::get(('/collecteur-progs/create'), \App\Livewire\Pages\ProgCollecteurs\StoreProgCollecteurs::class)->name('prog-collecteurs.create')->middleware('permission:INSERT_COLLECTEUR_PROGS');
+    Route::get(('/collecteur-progs/{id}/edit'), \App\Livewire\Pages\ProgCollecteurs\StoreProgCollecteurs::class)->name('prog-collecteurs.edit')->middleware('permission:UPDATE_COLLECTEUR_PROGS');
+
+    // Collectes Management Routes
+    Route::get(('/collectes'),ViewCollectes::class)->name('collectes')->middleware('permission:VIEW_COLLECTES');
+    Route::get(('/collectes/create'), StoreCollectes::class)->name('collectes.create')->middleware('permission:INSERT_COLLECTES');
+    Route::get(('/collectes/{id}/edit'), StoreCollectes::class)->name('collectes.edit')->middleware('permission:UPDATE_COLLECTES');
+
+    // Restitutions Management Routes
+    Route::get(('/restitutions'), \App\Livewire\Pages\Restitutions\ViewRestitutions::class)->name('restitutions')->middleware('permission:VIEW_RESTITUTIONS');
+    Route::get(('/restitutions/create'), \App\Livewire\Pages\Restitutions\StoreRestitutions::class)->name('restitutions.create')->middleware('permission:INSERT_RESTITUTIONS');
+    Route::get(('/restitutions/{id}/edit'), \App\Livewire\Pages\Restitutions\StoreRestitutions::class)->name('restitutions.edit')->middleware('permission:UPDATE_RESTITUTIONS');
 
 
     // Action Log Management Routes

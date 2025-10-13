@@ -9,7 +9,7 @@
 <!-- Bootstrap 4 -->
 <script src="{{ asset('assets/plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 
-<!-- Plugins from user and existing -->
+<!-- Plugins -->
 <script src="{{ asset('assets/plugins/select2/js/select2.full.min.js') }}"></script>
 <script src="{{ asset('assets/plugins/bootstrap4-duallistbox/jquery.bootstrap-duallistbox.min.js') }}"></script>
 <script src="{{ asset('assets/plugins/moment/moment.min.js') }}"></script>
@@ -37,27 +37,31 @@
 <script src="{{ asset('assets/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
 <script src="{{ asset('assets/plugins/datatables-responsive/js/dataTables.responsive.min.js') }}"></script>
 <script src="{{ asset('assets/plugins/datatables-responsive/js/responsive.bootstrap4.min.js') }}"></script>
+
+<!-- DataTables Buttons Core -->
 <script src="{{ asset('assets/plugins/datatables-buttons/js/dataTables.buttons.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/datatables-buttons/js/buttons.bootstrap4.min.js') }}"></script>
+
+<!-- DataTables Buttons Dependencies -->
 <script src="{{ asset('assets/plugins/jszip/jszip.min.js') }}"></script>
 <script src="{{ asset('assets/plugins/pdfmake/pdfmake.min.js') }}"></script>
 <script src="{{ asset('assets/plugins/pdfmake/vfs_fonts.js') }}"></script>
+
+<!-- DataTables Buttons Extensions -->
 <script src="{{ asset('assets/plugins/datatables-buttons/js/buttons.html5.min.js') }}"></script>
 <script src="{{ asset('assets/plugins/datatables-buttons/js/buttons.print.min.js') }}"></script>
 <script src="{{ asset('assets/plugins/datatables-buttons/js/buttons.colVis.min.js') }}"></script>
 
+<!-- DataTables Buttons Bootstrap 4 Integration -->
+<script src="{{ asset('assets/plugins/datatables-buttons/js/buttons.bootstrap4.min.js') }}"></script>
+
 <!-- AdminLTE App -->
 <script src="{{ asset('assets/dist/js/adminlte.min.js') }}"></script>
-<!-- AdminLTE for demo purposes -->
-{{-- <script src="{{ asset('assets/dist/js/demo.js') }}"></script> --}}
 
 <!-- Page specific script -->
 <script>
   $(function () {
     //Initialize Select2 Elements
     $('.select2').select2()
-
-    //Initialize Select2 Elements
     $('.select2bs4').select2({
       theme: 'bootstrap4'
     })
@@ -126,97 +130,107 @@
     $("input[data-bootstrap-switch]").each(function(){
       $(this).bootstrapSwitch('state', $(this).prop('checked'));
     })
-
-    $("#example1").DataTable({
-      "responsive": true, "lengthChange": false, "autoWidth": false,
-      "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
-    }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
-    $('#example2').DataTable({
-      "paging": true,
-      "lengthChange": false,
-      "searching": false,
-      "ordering": true,
-      "info": true,
-      "autoWidth": false,
-      "responsive": true,
-    });
-  });
-</script>
-
-<!-- BS-Stepper Init -->
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    window.stepper = new Stepper(document.querySelector('.bs-stepper'))
   })
-</script>
 
-<!-- DropzoneJS Demo Code -->
-<script>
-    // DropzoneJS Demo Code Start
-    Dropzone.autoDiscover = false
-
-    // Get the template HTML and remove it from the doumenthe template HTML and remove it from the doument
-    var previewNode = document.querySelector("#template")
-    if (previewNode) {
-        previewNode.id = ""
-        var previewTemplate = previewNode.parentNode.innerHTML
-        previewNode.parentNode.removeChild(previewNode)
-
-        var myDropzone = new Dropzone(document.body, { // Make the whole body a dropzone
-            url: "/target-url", // Set the url
-            thumbnailWidth: 80,
-            thumbnailHeight: 80,
-            parallelUploads: 20,
-            previewTemplate: previewTemplate,
-            autoQueue: false, // Make sure the files aren't queued until manually added
-            previewsContainer: "#previews", // Define the container to display the previews
-            clickable: ".fileinput-button" // Define the element that should be used as click trigger to select files.
-        })
-
-        myDropzone.on("addedfile", function(file) {
-            // Hookup the start button
-            file.previewElement.querySelector(".start").onclick = function() { myDropzone.enqueueFile(file) }
-        })
-
-        // Update the total progress bar
-        myDropzone.on("totaluploadprogress", function(progress) {
-            document.querySelector("#total-progress .progress-bar").style.width = progress + "%"
-        })
-
-        myDropzone.on("sending", function(file) {
-            // Show the total progress bar when upload starts
-            document.querySelector("#total-progress").style.opacity = "1"
-            // And disable the start button
-            file.previewElement.querySelector(".start").setAttribute("disabled", "disabled")
-        })
-
-        // Hide the total progress bar when nothing's uploading anymore
-        myDropzone.on("queuecomplete", function(progress) {
-            document.querySelector("#total-progress").style.opacity = "0"
-        })
-
-        // Setup the buttons for all transfers
-        // The "add files" button doesn't need to be setup because the config
-        // `clickable` has already been specified.
-        document.querySelector("#actions .start").onclick = function() {
-            myDropzone.enqueueFiles(myDropzone.getFilesWithStatus(Dropzone.ADDED))
-        }
-        document.querySelector("#actions .cancel").onclick = function() {
-            myDropzone.removeAllFiles(true)
-        }
+  // BS-Stepper Init
+  document.addEventListener('DOMContentLoaded', function () {
+    if (document.querySelector('.bs-stepper')) {
+        window.stepper = new Stepper(document.querySelector('.bs-stepper'))
     }
-    // DropzoneJS Demo Code End
-</script>
+  })
 
-<!-- Livewire hook for select2 -->
-<script>
-    document.addEventListener('livewire:init', () => {
-        Livewire.hook('message.processed', (message, component) => {
-            $('.select2bs4').select2({
-                theme: 'bootstrap4'
-            });
-        });
-    });
+  // DropzoneJS Demo Code Start
+  Dropzone.autoDiscover = false
+
+  var previewNode = document.querySelector("#template")
+  if (previewNode) {
+      previewNode.id = ""
+      var previewTemplate = previewNode.parentNode.innerHTML
+      previewNode.parentNode.removeChild(previewNode)
+
+      var myDropzone = new Dropzone(document.body, { // Make the whole body a dropzone
+          url: "/target-url", // Set the url
+          thumbnailWidth: 80,
+          thumbnailHeight: 80,
+          parallelUploads: 20,
+          previewTemplate: previewTemplate,
+          autoQueue: false, // Make sure the files aren't queued until manually added
+          previewsContainer: "#previews", // Define the container to display the previews
+          clickable: ".fileinput-button" // Define the element that should be used as click trigger to select files.
+      })
+
+      myDropzone.on("addedfile", function(file) {
+          // Hookup the start button
+          file.previewElement.querySelector(".start").onclick = function() { myDropzone.enqueueFile(file) }
+      })
+
+      // Update the total progress bar
+      myDropzone.on("totaluploadprogress", function(progress) {
+          document.querySelector("#total-progress .progress-bar").style.width = progress + "%"
+      })
+
+      myDropzone.on("sending", function(file) {
+          // Show the total progress bar when upload starts
+          document.querySelector("#total-progress").style.opacity = "1"
+          // And disable the start button
+          file.previewElement.querySelector(".start").setAttribute("disabled", "disabled")
+      })
+
+      // Hide the total progress bar when nothing's uploading anymore
+      myDropzone.on("queuecomplete", function(progress) {
+          document.querySelector("#total-progress").style.opacity = "0"
+      })
+
+      // Setup the buttons for all transfers
+      if (document.querySelector("#actions .start")) {
+          document.querySelector("#actions .start").onclick = function() {
+              myDropzone.enqueueFiles(myDropzone.getFilesWithStatus(Dropzone.ADDED))
+          }
+      }
+      if (document.querySelector("#actions .cancel")) {
+          document.querySelector("#actions .cancel").onclick = function() {
+              myDropzone.removeAllFiles(true)
+          }
+      }
+  }
+  // DropzoneJS Demo Code End
+
+  // --- Global Livewire/Select2 Integration ---
+  function setupSelect2Listeners() {
+      // This function attaches a 'change' listener to all Select2 fields with a wire:model
+      $('.select2bs4, .select2').each(function() {
+          // Avoid attaching the listener multiple times
+          if ($(this).data('select2-listener-attached')) {
+              return;
+          }
+          $(this).on('change', function() {
+              const model = $(this).attr('wire:model.defer') || $(this).attr('wire:model');
+              if (model) {
+                  // Find the parent Livewire component and set the value
+                  let component = Livewire.find($(this).closest('[wire\\:id]').attr('wire:id'));
+                  if (component) {
+                      component.set(model, $(this).val());
+                  }
+              }
+          }).data('select2-listener-attached', true); // Mark as attached
+      });
+  }
+
+  // Initial setup on page load
+  $(function() {
+      setupSelect2Listeners();
+  });
+
+  // Setup after each Livewire update
+  document.addEventListener('livewire:init', () => {
+      Livewire.hook('message.processed', (message, component) => {
+          // Re-initialize Select2 styles, then re-attach listeners
+          $('.select2bs4').select2({ theme: 'bootstrap4' });
+          $('.select2').select2();
+          setupSelect2Listeners();
+      });
+  });
+  // --- End Global Livewire/Select2 Integration ---
 </script>
 
 <style>

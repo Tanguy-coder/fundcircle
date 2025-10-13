@@ -10,7 +10,7 @@
                 <form wire:submit.prevent="store">
                     <div class="card-body">
                         <div class="form-group">
-                            <label for="libelle">Libellé</label>
+                            <label for="libelle">Libellé <span class="text-danger">*</span></label>
                             <input type="text" class="form-control @error('libelle') is-invalid @enderror" id="libelle" placeholder="Entrez le libellé" wire:model.defer="libelle">
                             @error('libelle') <span class="text-danger">{{ $message }}</span> @enderror
                         </div>

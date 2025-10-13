@@ -25,7 +25,6 @@
                                             <th class="text-center">ID</th>
                                             <th class="text-center">Libellé</th>
                                             <th class="text-center">Statut</th>
-                                            <th class="text-center">Date de Création</th>
                                             <th class="text-center">Actions</th>
                                         </tr>
                                     </thead>
@@ -41,7 +40,6 @@
                                                     <span class="badge badge-danger">Inactif</span>
                                                 @endif
                                             </td>
-                                            <td class="text-center">{{ $type->created_at->format('d/m/Y H:i') }}</td>
                                             <td class="text-center">
                                                 @can('UPDATE_TYPES')
                                                 <a wire:navigate href="{{ route('types.edit', $type->id) }}"  class="btn btn-warning btn-sm">

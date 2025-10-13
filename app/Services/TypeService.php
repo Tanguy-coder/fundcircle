@@ -8,12 +8,17 @@ class TypeService
 {
     public function getAllTypes()
     {
-        return Type::all();
+        return Type::query()->get();
+    }
+
+    public function getActiveTypes()
+    {
+        return Type::where('is_active', true)->get();
     }
 
     public function getTypeById($typeId)
     {
-        return Type::find($typeId);
+        return Type::query()->find($typeId);
     }
 
     public function createType(array $data)

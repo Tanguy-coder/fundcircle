@@ -13,9 +13,11 @@ return new class extends Migration
     {
         Schema::create('collecteur_progs', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('seance_id')->constrained()->cascadeOnDelete(); // Added seance_id
             $table->foreignId('collecteur_id')->constrained()->cascadeOnDelete();
             $table->foreignId('type_id')->constrained()->cascadeOnDelete();
             $table->foreignId('cycle_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete(); // Added user_id
             $table->timestamps();
         });
     }
