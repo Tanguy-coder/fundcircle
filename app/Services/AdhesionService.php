@@ -8,7 +8,9 @@ class AdhesionService
 {
     public function getAll()
     {
-        return Adhesion::with(['membre', 'cycle', 'type', 'user'])->get();
+        return Adhesion::with(['membre', 'cycle', 'type', 'user'])
+            ->withSum('collectes', 'montant')
+            ->get();
     }
 
     public function getActiveAdhesionsForCycleAndType(int $cycleId, int $typeId)

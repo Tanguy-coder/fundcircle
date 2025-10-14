@@ -24,6 +24,7 @@
                                             <th>Membre</th>
                                             <th>Cycle</th>
                                             <th>Type</th>
+                                            <th class="text-right">Montant Cotisé</th>
                                             <th class="text-center">Date Adhésion</th>
                                             <th class="text-center">Statut</th>
                                             <th class="text-center">Actions</th>
@@ -35,6 +36,7 @@
                                                 <td>{{ $adhesion->membre->nom }} {{ $adhesion->membre->prenom }}</td>
                                                 <td>{{ $adhesion->cycle->libelle }}</td>
                                                 <td>{{ $adhesion->type->libelle }}</td>
+                                                <td class="text-right">{{ number_format($adhesion->collectes_sum_montant ?? 0, 0, ',', ' ') }}</td>
                                                 <td class="text-center">{{ \Carbon\Carbon::parse($adhesion->date_adhesion)->format('d/m/Y') }}</td>
                                                 <td class="text-center">
                                                     @if($adhesion->is_active)
@@ -54,7 +56,7 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="6" class="text-center">Aucune adhésion trouvée.</td>
+                                                <td colspan="7" class="text-center">Aucune adhésion trouvée.</td>
                                             </tr>
                                         @endforelse
                                     </tbody>
