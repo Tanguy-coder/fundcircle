@@ -23,7 +23,8 @@
                                         <tr>
                                             <th>Membre</th>
                                             <th>Collecteur</th>
-                                            <th>Séance</th>
+                                            <th>Cycle</th>
+                                            <th>Date Séance</th>
                                             <th class="text-center">Montant</th>
                                             <th class="text-center">Créé par</th>
                                             <th class="text-center">Actions</th>
@@ -33,10 +34,11 @@
                                         @forelse($collectes as $collecte)
                                             <tr>
                                                 <td>{{ $collecte->membre->nom }} {{ $collecte->membre->prenom }}</td>
-                                                <td>{{ $collecte->collecteur->nom }}</td>
-                                                <td>{{ \Carbon\Carbon::parse($collecte->seance->date)->format('d/m/Y') }} - {{ $collecte->seance->cycle->libelle }}</td>
+                                                <td>{{ $collecte->collecteur->nom }} {{ $collecte->collecteur->prenom }}</td>
+                                                <td>{{ $collecte->seance->cycle->libelle}}</td>
+                                                <td class="text-center">{{ date('d/m/Y', strtotime($collecte->seance->date))  }}</td>
                                                 <td class="text-right">{{ number_format($collecte->montant, 2, ',', ' ') }}</td>
-                                                <td class="text-center">{{ $collecte->user->username ?? 'N/A' }}</td>
+                                                <td class="text-center">{{ $collecte->user->username ?? 'N/A' }} le {{ date('d/m/Y à H:i', strtotime($collecte->created_at)) }}</td>
                                                 <td class="text-center">
                                                     @can('UPDATE_COLLECTES')
                                                         <a href="{{ route('collectes.edit', ['id' => $collecte->id]) }}" class="btn btn-warning btn-sm" wire:navigate><i class="fas fa-edit"></i></a>

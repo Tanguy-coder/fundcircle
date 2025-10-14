@@ -13,6 +13,8 @@ class RestitutionService
 
     public function create(array $data)
     {
+        $adhesion = \App\Models\Adhesion::find($data['adhesion_id']);
+        $data['membre_id'] = $adhesion->membre_id;
         return Restitution::create($data);
     }
 

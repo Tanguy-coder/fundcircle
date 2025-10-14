@@ -21,6 +21,42 @@ class StoreCollectes extends Component
     public $collectors = [];
     public $search = '';
 
+    public $seances = [];
+    public $types = [];
+
+    public ?Collecte $collecteInstance = null;
+    public string $pageTitle = 'Enregistrement des Collectes';
+
+
+    public function mount(CollecteService $collecteService, $id = null)
+    {
+        if ($id) {
+            $collecte = Collecte::find($id);
+            if ($collecte) {
+                $this->collecteInstance = $collecte;
+                $this->pageTitle = 'Modification de la Collecte';
+
+                // Pré-remplir les champs
+                $this->seance_id = $collecte->seance_id;
+                $this->type_id = $collecte->adhesion->type_id;
+                $this->collecteur_id = $collecte->collecteur_id;
+
+                // Charger la liste des collecteurs pour ce cycle/type
+                $this->collectors = $collecteService->getCollectorsForCycleAndType($collecte->adhesion->cycle_id, $this->type_id);
+
+                // Charger l'adhérent unique et son montant
+                $this->adhesions = collect([$collecte->adhesion]);
+                $this->amounts[$collecte->adhesion_id] = $collecte->montant;
+            }
+        } else {
+            // Mode création : charger les listes pour les selects
+            $this->pageTitle = 'Enregistrement des Collectes';
+            $this->seances = Seance::where('is_active', true)->get();
+            $this->types = Type::where('is_active', true)->get();
+        }
+    }
+
+
     public function save(CollecteService $collecteService)
     {
         // Un-format amounts
@@ -57,23 +93,31 @@ class StoreCollectes extends Component
 
     public function updatedSeanceId()
     {
-        $this->reset('collecteur_id', 'adhesions', 'amounts', 'search');
-        $this->filterCollectors();
+        $this->resetAndFilterCollectors();
     }
 
     public function updatedTypeId()
     {
+        $this->resetAndFilterCollectors();
+    }
+
+    private function resetAndFilterCollectors()
+    {
+        if ($this->collecteInstance) return; // Ne pas exécuter en mode édition
         $this->reset('collecteur_id', 'adhesions', 'amounts', 'search');
         $this->filterCollectors();
     }
 
+
     public function updatedCollecteurId()
     {
+        if ($this->collecteInstance) return; // Ne pas exécuter en mode édition
         $this->filterAdhesions();
     }
 
     public function updatedSearch()
     {
+        if ($this->collecteInstance) return; // Ne pas exécuter en mode édition
         $this->filterAdhesions();
     }
 
@@ -101,19 +145,13 @@ class StoreCollectes extends Component
         if ($this->seance_id && $this->type_id && $this->collecteur_id) {
             $seance = Seance::find($this->seance_id);
             if ($seance) {
-                $adhesions = $collecteService->getAdhesionsForCycleAndType($seance->cycle_id, $this->type_id, $this->search);
-                $existingCollectes = $collecteService->getExistingCollectes($this->seance_id);
+                // On récupère uniquement les adhérents n'ayant pas encore cotisé pour cette séance
+                $adhesions = $collecteService->getAdhesionsForCycleAndType($seance->cycle_id, $this->type_id, $this->search, $this->seance_id);
 
-                // Pre-fill amounts
-                foreach ($adhesions as $adhesion) {
-                    if ($existingCollectes->has($adhesion->id)) {
-                        $this->amounts[$adhesion->id] = $existingCollectes->get($adhesion->id);
-                    }
-                }
                 $this->adhesions = $adhesions;
 
                 if ($this->adhesions->isEmpty()) {
-                    session()->flash('alert-danger', 'Aucun adhérent trouvé pour ce type dans ce cycle.');
+                    session()->flash('alert-danger', 'Aucun adhérent à collecter pour ces critères (soit aucun trouvé, soit tous ont déjà cotisé).');
                 }
             }
         }
@@ -121,10 +159,7 @@ class StoreCollectes extends Component
 
     public function render()
     {
-        $seances = Seance::where('is_active', true)->get();
-        $types = Type::where('is_active', true)->get();
-
-        return view('livewire.pages.collectes.store-collectes', compact('seances', 'types'))
-            ->layout('layouts.base', ['title' => 'Création de Collecte']);
+        return view('livewire.pages.collectes.store-collectes')
+            ->layout('layouts.base', ['title' => $this->pageTitle]);
     }
 }

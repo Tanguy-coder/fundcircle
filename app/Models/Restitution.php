@@ -12,9 +12,10 @@ class Restitution extends Model
 
     protected $fillable = [
         'adhesion_id',
+        'membre_id',
         'montant',
-        'date_restitution',
-        'observation',
+        'date',
+        'details',
         'user_id',
     ];
 

@@ -14,13 +14,56 @@ class StoreRestitutions extends Component
     public ?Restitution $restitution = null;
     public bool $isEditMode = false;
     public ?int $adhesion_id = null;
-    public ?float $montant = null;
-    public string $date_restitution = '';
-    public ?string $observation = null;
+    public $montant = null;
+    public string $date = '';
+    public ?string $details = null;
     public ?int $user_id = null;
     public $cycle_id = null;
-    public $adhesions = [];
+    public ?string $membreInfo = null;
 
+    protected function rules()
+    {
+        return [
+            'adhesion_id' => ['required', 'integer', 'exists:adhesions,id'],
+            'montant' => [
+                'required',
+                'numeric',
+                'min:0',
+                function ($attribute, $value, $fail) {
+                    if ($this->adhesion_id) {
+                        $adhesion = \App\Models\Adhesion::with(['restitutions', 'collectes'])->find($this->adhesion_id);
+                        if ($adhesion) {
+                            // Calculate total contributions in real-time from the source data
+                            $totalContributions = $adhesion->collectes->sum('montant');
+                            $countContributions = $adhesion->collectes->count();
+
+                            $restitutionsToSum = $adhesion->restitutions;
+
+                            if ($this->isEditMode) {
+                                $currentRestitutionId = $this->restitution->id;
+                                $restitutionsToSum = $restitutionsToSum->filter(function ($restitution) use ($currentRestitutionId) {
+                                    return $restitution->id != $currentRestitutionId;
+                                });
+                            }
+
+                            $sumOfPreviousRestitutions = $restitutionsToSum->sum('montant');
+                            $countRestitutions = $restitutionsToSum->count();
+
+                            $maxAllowed = $totalContributions - $sumOfPreviousRestitutions;
+
+                            if ($value > $maxAllowed) {
+                                $debug = " (Cotisations: {$countContributions} trouvées pour un total de " . number_format($totalContributions) . ". Restitutions: {$countRestitutions} trouvées pour un total de " . number_format($sumOfPreviousRestitutions) . ")";
+                                $fail("Le solde restituable (" . number_format($maxAllowed) . ") est insuffisant." . $debug);
+                            }
+                        }
+                    }
+                },
+            ],
+            'date' => ['required', 'date', 'before_or_equal:today'],
+            'details' => ['nullable', 'string', 'max:255'],
+            'user_id' => ['required', 'integer', 'exists:users,id'],
+        ];
+    }
 
     public function mount($id = null)
     {
@@ -29,30 +72,23 @@ class StoreRestitutions extends Component
             $this->isEditMode = true;
             $this->adhesion_id = $this->restitution->adhesion_id;
             $this->montant = $this->restitution->montant;
-            $this->date_restitution = $this->restitution->date_restitution;
-            $this->observation = $this->restitution->observation;
+            $this->date = $this->restitution->date;
+            $this->details = $this->restitution->details;
             $this->cycle_id = $this->restitution->adhesion->cycle_id;
+
+            // Set static info for the view
+            $membre = $this->restitution->adhesion->membre;
+            $this->membreInfo = "{$membre->matricule} | {$membre->nom} {$membre->prenom}";
         }
         $this->user_id = auth()->id();
     }
 
-    public function getAdhesions(){
-
-        if (!$this->cycle_id) return collect();
-        $this->adhesions= Adhesion::with('membre', 'cycle')
-            ->where('cycle_id', $this->cycle_id)
-            ->get();
-
-        
-
-    }
-
     public function store(RestitutionService $service)
     {
-        $request = new StoreRestitutionRequest();
-        $request->restitutionIdToIgnore = $this->restitution?->id;
+        // Un-format the amount before validation
+        $this->montant = is_string($this->montant) ? preg_replace('/\s/u', '', $this->montant) : $this->montant;
 
-        $validated = $this->validate($request->rules());
+        $validated = $this->validate();
 
         if ($this->isEditMode) {
             $service->update($this->restitution, $validated);
@@ -65,6 +101,14 @@ class StoreRestitutions extends Component
         return $this->redirectRoute('restitutions', navigate: true);
     }
 
+    public function updated($property)
+    {
+        if ($property === 'cycle_id') {
+            $this->reset('adhesion_id');
+            $this->dispatch('reinit-select2');
+        }
+    }
+
     public function render()
     {
         $cycles = Cycle::all();
@@ -73,7 +117,6 @@ class StoreRestitutions extends Component
         if ($this->cycle_id) {
             $adhesions = Adhesion::with('membre', 'cycle')
                 ->where('cycle_id', $this->cycle_id)
-                ->where('is_active', false)
                 ->get();
         }
 

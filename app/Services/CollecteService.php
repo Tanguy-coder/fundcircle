@@ -132,7 +132,7 @@ class CollecteService
 
 
 
-    public function getAdhesionsForCycleAndType(int $cycle_id, int $type_id, ?string $search = null)
+    public function getAdhesionsForCycleAndType(int $cycle_id, int $type_id, ?string $search = null, ?int $seance_id = null)
 
     {
 
@@ -145,6 +145,13 @@ class CollecteService
             ->where('is_active', true);
 
 
+
+        // Exclude members who have already contributed for the given seance
+        if ($seance_id) {
+            $query->whereDoesntHave('collectes', function ($q) use ($seance_id) {
+                $q->where('seance_id', $seance_id);
+            });
+        }
 
         if (!empty($search)) {
 
