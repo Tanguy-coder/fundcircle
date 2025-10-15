@@ -5,28 +5,32 @@ namespace App\Livewire\Pages\Restitutions;
 use App\Models\Restitution;
 use App\Services\RestitutionService;
 use Livewire\Component;
+use Livewire\WithPagination; // Add this trait
 
 class ViewRestitutions extends Component
 {
-    public $restitutions;
+    use WithPagination; // Use the trait
 
-    protected $listeners = ['restitution-deleted' => 'mount'];
+    // Remove public $restitutions;
 
-    public function mount(RestitutionService $service)
-    {
-        $this->restitutions = $service->getAll();
-    }
+    protected $listeners = ['restitution-deleted' => 'render']; // Change listener to render
+
+    // Remove public function mount(RestitutionService $service)
 
     public function delete(RestitutionService $service, Restitution $restitution)
     {
         $service->delete($restitution);
         $this->dispatch('restitution-deleted');
         session()->flash('alert-success', 'Restitution supprimée avec succès.');
+        $this->dispatch('datatableUpdated');
         return $this->redirectRoute('restitutions', navigate: true);
     }
 
     public function render()
     {
-        return view('livewire.pages.restitutions.view-restitutions')->layout('layouts.base', ['title' => 'Liste des Restitutions']);
+        $restitutions = Restitution::with(['adhesion.membre', 'membre', 'user'])->paginate(10); // Fetch paginated data
+        return view('livewire.pages.restitutions.view-restitutions', [
+            'restitutions' => $restitutions,
+        ])->layout('layouts.base', ['title' => 'Liste des Restitutions']);
     }
 }

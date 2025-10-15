@@ -5,28 +5,32 @@ namespace App\Livewire\Pages\Seances;
 use App\Models\Seance;
 use App\Services\SeanceService;
 use Livewire\Component;
+use Livewire\WithPagination; // Add this trait
 
 class ViewSeances extends Component
 {
-    public $seances;
+    use WithPagination; // Use the trait
 
-    protected $listeners = ['seance-deleted' => 'mount'];
+    // Remove public $seances;
 
-    public function mount(SeanceService $seanceService)
-    {
-        $this->seances = $seanceService->getAllSeances();
-    }
+    protected $listeners = ['seance-deleted' => 'render']; // Change listener to render
+
+    // Remove public function mount(SeanceService $seanceService)
 
     public function delete(SeanceService $seanceService, Seance $seance)
     {
         $seanceService->deleteSeance($seance);
         $this->dispatch('seance-deleted');
         session()->flash('alert-success', 'Séance supprimée avec succès.');
+        $this->dispatch('datatableUpdated');
         return $this->redirectRoute('seances', navigate: true);
     }
 
     public function render()
     {
-        return view('livewire.pages.seances.view-seances')->layout('layouts.base', ['title' => 'Liste des Séances']);
+        $seances = Seance::with(['cycle', 'user'])->paginate(10); // Fetch paginated data
+        return view('livewire.pages.seances.view-seances', [
+            'seances' => $seances,
+        ])->layout('layouts.base', ['title' => 'Liste des Séances']);
     }
 }

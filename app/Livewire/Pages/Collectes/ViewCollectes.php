@@ -5,12 +5,15 @@ namespace App\Livewire\Pages\Collectes;
 use App\Models\Collecte;
 use App\Services\CollecteService;
 use Livewire\Component;
+use Livewire\WithPagination; // Add this trait
 
 class ViewCollectes extends Component
 {
-    public $collectes;
+    use WithPagination; // Use the trait
 
-    protected $listeners = ['collecte-deleted' => 'mount'];
+    // Remove public $collectes;
+
+    protected $listeners = ['collecte-deleted' => 'render']; // Change listener to render
 
     protected CollecteService $collecteService;
 
@@ -19,20 +22,21 @@ class ViewCollectes extends Component
         $this->collecteService = $collecteService;
     }
 
-    public function mount()
-    {
-        $this->collectes = $this->collecteService->getAll();
-    }
+    // Remove public function mount()
 
     public function delete(Collecte $collecte)
     {
         $this->collecteService->deleteCollecte($collecte);
         $this->dispatch('collecte-deleted');
         session()->flash('alert-success', 'Collecte supprimée avec succès.');
+        $this->dispatch('datatableUpdated');
     }
 
     public function render()
     {
-        return view('livewire.pages.collectes.view-collectes')->layout('layouts.base', ['title' => 'Liste des Collectes']);
+        $collectes = Collecte::with(['adhesion.membre', 'membre', 'collecteur', 'seance', 'user'])->paginate(10); // Fetch paginated data
+        return view('livewire.pages.collectes.view-collectes', [
+            'collectes' => $collectes,
+        ])->layout('layouts.base', ['title' => 'Liste des Collectes']);
     }
 }

@@ -231,32 +231,185 @@
       });
   });
   // --- End Global Livewire/Select2 Integration ---
+
+// --- Integration DataTables avec Livewire 3.x - VERSION FINALE ---
+
+// Configuration globale DataTables
+const dataTableConfig = {
+    responsive: true,
+    lengthChange: false,
+    autoWidth: false,
+    paging: true,
+    searching: true,
+    ordering: true,
+    info: true,
+    buttons: ["copy", "csv", "excel", "pdf", "print", "colvis"],
+    dom: '<"row"<"col-sm-12 col-md-6"B><"col-sm-12 col-md-6"f>><"row"<"col-sm-12"tr>><"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+    language: {
+        url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/fr-FR.json'
+    }
+};
+
+// Variable pour éviter les initialisations multiples
+let isInitializing = false;
+
+// Fonction de destruction complète
+function destroyDataTable($table) {
+    if ($.fn.DataTable.isDataTable($table)) {
+        const dt = $table.DataTable();
+
+        // Supprimer explicitement les boutons
+        try {
+            const $buttonsContainer = dt.buttons().container();
+            if ($buttonsContainer.length) {
+                $buttonsContainer.remove();
+            }
+        } catch (e) {
+            // Ignorer les erreurs si les boutons n'existent pas
+        }
+
+        // Destruction complète
+        dt.destroy(true);
+    }
+
+    // Nettoyer le wrapper s'il existe
+    const $wrapper = $table.closest('.dataTables_wrapper');
+    if ($wrapper.length) {
+        // Extraire la table du wrapper
+        $table.insertBefore($wrapper);
+        $wrapper.remove();
+    }
+
+    // Nettoyer les attributs DataTables
+    $table.removeClass('dataTable no-footer dtr-inline collapsed');
+    $table.removeAttr('id role aria-describedby style');
+}
+
+// Fonction d'initialisation unique et robuste
+function initializeDataTables() {
+    // Éviter les initialisations simultanées
+    if (isInitializing) {
+        return;
+    }
+
+    isInitializing = true;
+
+    $('.datatable').each(function() {
+        const $table = $(this);
+
+        // Vérifier que la table existe dans le DOM
+        if (!document.body.contains($table[0])) {
+            return;
+        }
+
+        // Destruction complète avant réinitialisation
+        destroyDataTable($table);
+
+        try {
+            // Réinitialiser DataTables
+            const dt = $table.DataTable(dataTableConfig);
+
+            // Forcer le positionnement des boutons avec un délai
+            setTimeout(() => {
+                const $buttonsContainer = dt.buttons().container();
+                const $wrapper = $table.closest('.dataTables_wrapper');
+                const $targetDiv = $wrapper.find('.col-md-6:first');
+
+                if ($targetDiv.length && $buttonsContainer.length) {
+                    // Vider et ajouter les boutons
+                    $targetDiv.empty().append($buttonsContainer);
+
+                    // Forcer l'affichage
+                    $buttonsContainer.show().css({
+                        'display': 'inline-block',
+                        'margin-bottom': '0'
+                    });
+                }
+            }, 50);
+
+        } catch (error) {
+            console.error('Erreur DataTables:', error);
+        }
+    });
+
+    isInitializing = false;
+}
+
+// Fonction de nettoyage complet
+function cleanupAllDataTables() {
+    $('.datatable').each(function() {
+        destroyDataTable($(this));
+    });
+
+    // Supprimer les wrappers orphelins
+    $('.dataTables_wrapper').each(function() {
+        if ($(this).find('.datatable').length === 0) {
+            $(this).remove();
+        }
+    });
+}
+
+// Variable de temporisation pour éviter les appels multiples
+let initTimeout = null;
+
+function scheduleDataTableInit() {
+    if (initTimeout) {
+        clearTimeout(initTimeout);
+    }
+
+    initTimeout = setTimeout(() => {
+        if (document.querySelector('.datatable')) {
+            initializeDataTables();
+        }
+    }, 150);
+}
+
+// Initialisation au chargement de la page
+document.addEventListener('DOMContentLoaded', function() {
+    scheduleDataTableInit();
+});
+
+// Configuration des hooks Livewire 3.x
+document.addEventListener('livewire:init', () => {
+    // Hook après la mise à jour du DOM
+    Livewire.hook('morph.updated', ({ el, component }) => {
+        scheduleDataTableInit();
+    });
+
+    // Hook après le commit complet
+    Livewire.hook('commit', ({ component }) => {
+        scheduleDataTableInit();
+    });
+
+    // Hook avant la mise à jour (nettoyage préventif)
+    Livewire.hook('morph.updating', ({ el }) => {
+        const $el = $(el);
+        if ($el.hasClass('datatable') || $el.find('.datatable').length) {
+            const $table = $el.hasClass('datatable') ? $el : $el.find('.datatable');
+            destroyDataTable($table);
+        }
+    });
+});
+
+// Navigation Livewire 3.x (mode SPA)
+document.addEventListener('livewire:navigated', function() {
+    scheduleDataTableInit();
+});
+
+// Avant navigation (nettoyage)
+document.addEventListener('livewire:navigating', function() {
+    cleanupAllDataTables();
+});
+
+// Événement personnalisé pour réinitialisation manuelle
+document.addEventListener('reinit-datatable', function() {
+    cleanupAllDataTables();
+    setTimeout(() => {
+        initializeDataTables();
+    }, 200);
+});
+
+// --- Fin Integration DataTables + Livewire ---
 </script>
 
-<style>
-    .card {
-        border-radius: 1rem;
-        overflow: hidden;
-    }
 
-    .card-header {
-        border-bottom: none;
-    }
-
-    .input-group-text {
-        background-color: #f8f9fa;
-    }
-
-    .form-control {
-        padding: 0.75rem;
-    }
-
-    .btn-info:hover {
-        transform: scale(1.02);
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
-    }
-
-    .btn-info:active {
-        transform: scale(0.98);
-    }
-</style>

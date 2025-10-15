@@ -28,4 +28,9 @@ class Restitution extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function membre(): BelongsTo
+    {
+        return $this->belongsTo(Membre::class);
+    }
 }

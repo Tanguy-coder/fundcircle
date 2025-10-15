@@ -41,6 +41,49 @@
 <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
 <!-- JQVMap -->
 <link rel="stylesheet" href="{{ asset('assets/plugins/jqvmap/jqvmap.min.css') }}">
+<style>
+    .card {
+        border-radius: 1rem;
+        overflow: hidden;
+    }
+
+    .card-header {
+        border-bottom: none;
+    }
+
+    .input-group-text {
+        background-color: #f8f9fa;
+    }
+
+    .form-control {
+        padding: 0.75rem;
+    }
+
+    .btn-info:hover {
+        transform: scale(1.02);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .btn-info:active {
+        transform: scale(0.98);
+    }
+
+    /* Forcer l'affichage des boutons DataTables
+        .dt-buttons {
+            display: inline-block !important;
+            margin-bottom: 0 !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+
+        .dt-button {
+            display: inline-block !important;
+        }
+
+        .dataTables_wrapper .col-md-6:first-child {
+            min-height: 38px;
+} */
+</style>
 
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 @fluxAppearance

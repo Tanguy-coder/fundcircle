@@ -22,6 +22,7 @@ class ViewRoles extends Component
             $this->authorize('delete', $role);
             $this->roleService->deleteRole($role);
             session()->flash('success', 'Rôle supprimé avec succès.');
+            $this->dispatch('datatableUpdated');
         } else {
             session()->flash('error', 'Rôle non trouvé.');
         }

@@ -27,6 +27,7 @@ class ViewCollecteurs extends Component
                 $this->authorize('delete', $collecteur);
                 $this->collecteurService->deleteCollecteur($collecteur);
                 session()->flash('alert-success', 'Collecteur supprimé avec succès.');
+                $this->dispatch('datatableUpdated');
             } else {
                 session()->flash('alert-error', 'Collecteur non trouvé.');
             }

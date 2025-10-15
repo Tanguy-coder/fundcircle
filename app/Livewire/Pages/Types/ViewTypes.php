@@ -25,6 +25,7 @@ class ViewTypes extends Component
             $this->authorize('delete', $type);
             $this->typeService->deleteType($type);
             session()->flash('success', 'Type supprimé avec succès.');
+            $this->dispatch('datatableUpdated');
         } else {
             session()->flash('error', 'Type non trouvé.');
         }

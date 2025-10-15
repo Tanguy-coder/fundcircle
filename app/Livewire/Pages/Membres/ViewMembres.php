@@ -5,27 +5,31 @@ namespace App\Livewire\Pages\Membres;
 use App\Models\Membre;
 use App\Services\MembreService;
 use Livewire\Component;
+use Livewire\WithPagination; // Add this trait
 
 class ViewMembres extends Component
 {
-    public $membres;
+    use WithPagination; // Use the trait
 
-    protected $listeners = ['membre-deleted' => 'mount'];
+    // Remove public $membres;
 
-    public function mount(MembreService $membreService)
-    {
-        $this->membres = $membreService->getAllMembres();
-    }
+    protected $listeners = ['membre-deleted' => 'render']; // Change listener to render
+
+    // Remove public function mount(MembreService $membreService)
 
     public function delete(MembreService $membreService, Membre $membre)
     {
         $membreService->deleteMembre($membre);
         $this->dispatch('membre-deleted');
         session()->flash('alert-success', 'Membre supprimé avec succès.');
+        $this->dispatch('datatableUpdated');
     }
 
     public function render()
     {
-        return view('livewire.pages.membres.view-membres')->layout('layouts.base', ['title' => 'Liste des Membres']);
+        $membres = Membre::with(['tuteur', 'type'])->paginate(10); // Fetch paginated data
+        return view('livewire.pages.membres.view-membres', [
+            'membres' => $membres,
+        ])->layout('layouts.base', ['title' => 'Liste des Membres']);
     }
 }

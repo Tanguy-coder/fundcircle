@@ -22,6 +22,7 @@ class ViewUsers extends Component
             $this->authorize('delete', $user);
             $this->userService->deleteUser($user);
             session()->flash('alert-success', 'L\'utilisateur a été supprimé avec succès.');
+            $this->dispatch('datatableUpdated');
         } else {
             session()->flash('alert-error', 'Utilisateur non trouvé.');
         }
