@@ -1,61 +1,61 @@
 <!-- jQuery -->
-<script src="{{ asset('assets/plugins/jquery/jquery.min.js') }}"></script>
+<script src="{{ asset('assets/plugins/jquery/jquery.min.js') }}" data-navigate-once></script>
 <!-- jQuery UI 1.11.4 -->
-<script src="{{ asset('assets/plugins/jquery-ui/jquery-ui.min.js') }}"></script>
+<script src="{{ asset('assets/plugins/jquery-ui/jquery-ui.min.js') }}" data-navigate-once></script>
 <!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
-<script>
+<script data-navigate-once>
   $.widget.bridge('uibutton', $.ui.button)
 </script>
 <!-- Bootstrap 4 -->
-<script src="{{ asset('assets/plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ asset('assets/plugins/bootstrap/js/bootstrap.bundle.min.js') }}" data-navigate-once></script>
 
 <!-- Plugins -->
-<script src="{{ asset('assets/plugins/select2/js/select2.full.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/bootstrap4-duallistbox/jquery.bootstrap-duallistbox.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/moment/moment.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/inputmask/jquery.inputmask.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/daterangepicker/daterangepicker.js') }}"></script>
-<script src="{{ asset('assets/plugins/bootstrap-colorpicker/js/bootstrap-colorpicker.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/bootstrap-switch/js/bootstrap-switch.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/bs-stepper/js/bs-stepper.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/dropzone/min/dropzone.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/chart.js/Chart.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/sparklines/sparkline.js') }}"></script>
-<script src="{{ asset('assets/plugins/jqvmap/jquery.vmap.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/jqvmap/maps/jquery.vmap.usa.js') }}"></script>
-<script src="{{ asset('assets/plugins/jquery-knob/jquery.knob.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/summernote/summernote-bs4.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/toastr/toastr.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/sweetalert2/sweetalert2.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/jquery-validation/jquery.validate.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/jquery-validation/additional-methods.min.js') }}"></script>
+<script src="{{ asset('assets/plugins/select2/js/select2.full.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/bootstrap4-duallistbox/jquery.bootstrap-duallistbox.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/moment/moment.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/inputmask/jquery.inputmask.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/daterangepicker/daterangepicker.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/bootstrap-colorpicker/js/bootstrap-colorpicker.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/bootstrap-switch/js/bootstrap-switch.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/bs-stepper/js/bs-stepper.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/dropzone/min/dropzone.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/chart.js/Chart.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/sparklines/sparkline.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/jqvmap/jquery.vmap.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/jqvmap/maps/jquery.vmap.usa.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/jquery-knob/jquery.knob.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/summernote/summernote-bs4.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/toastr/toastr.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/sweetalert2/sweetalert2.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/jquery-validation/jquery.validate.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/jquery-validation/additional-methods.min.js') }}" data-navigate-once></script>
 
 <!-- DataTables  & Plugins -->
-<script src="{{ asset('assets/plugins/datatables/jquery.dataTables.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/datatables-responsive/js/dataTables.responsive.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/datatables-responsive/js/responsive.bootstrap4.min.js') }}"></script>
+<script src="{{ asset('assets/plugins/datatables/jquery.dataTables.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/datatables-responsive/js/dataTables.responsive.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/datatables-responsive/js/responsive.bootstrap4.min.js') }}" data-navigate-once></script>
 
 <!-- DataTables Buttons Core -->
-<script src="{{ asset('assets/plugins/datatables-buttons/js/dataTables.buttons.min.js') }}"></script>
+<script src="{{ asset('assets/plugins/datatables-buttons/js/dataTables.buttons.min.js') }}" data-navigate-once></script>
 
 <!-- DataTables Buttons Dependencies -->
-<script src="{{ asset('assets/plugins/jszip/jszip.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/pdfmake/pdfmake.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/pdfmake/vfs_fonts.js') }}"></script>
+<script src="{{ asset('assets/plugins/jszip/jszip.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/pdfmake/pdfmake.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/pdfmake/vfs_fonts.js') }}" data-navigate-once></script>
 
 <!-- DataTables Buttons Extensions -->
-<script src="{{ asset('assets/plugins/datatables-buttons/js/buttons.html5.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/datatables-buttons/js/buttons.print.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/datatables-buttons/js/buttons.colVis.min.js') }}"></script>
+<script src="{{ asset('assets/plugins/datatables-buttons/js/buttons.html5.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/datatables-buttons/js/buttons.print.min.js') }}" data-navigate-once></script>
+<script src="{{ asset('assets/plugins/datatables-buttons/js/buttons.colVis.min.js') }}" data-navigate-once></script>
 
 <!-- DataTables Buttons Bootstrap 4 Integration -->
-<script src="{{ asset('assets/plugins/datatables-buttons/js/buttons.bootstrap4.min.js') }}"></script>
+<script src="{{ asset('assets/plugins/datatables-buttons/js/buttons.bootstrap4.min.js') }}" data-navigate-once></script>
 
 <!-- AdminLTE App -->
-<script src="{{ asset('assets/dist/js/adminlte.min.js') }}"></script>
+<script src="{{ asset('assets/dist/js/adminlte.min.js') }}" data-navigate-once></script>
 
 <!-- Page specific script -->
 <script>
@@ -232,184 +232,6 @@
   });
   // --- End Global Livewire/Select2 Integration ---
 
-// --- Integration DataTables avec Livewire 3.x - VERSION FINALE ---
-
-// Configuration globale DataTables
-const dataTableConfig = {
-    responsive: true,
-    lengthChange: false,
-    autoWidth: false,
-    paging: true,
-    searching: true,
-    ordering: true,
-    info: true,
-    buttons: ["copy", "csv", "excel", "pdf", "print", "colvis"],
-    dom: '<"row"<"col-sm-12 col-md-6"B><"col-sm-12 col-md-6"f>><"row"<"col-sm-12"tr>><"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
-    language: {
-        url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/fr-FR.json'
-    }
-};
-
-// Variable pour éviter les initialisations multiples
-let isInitializing = false;
-
-// Fonction de destruction complète
-function destroyDataTable($table) {
-    if ($.fn.DataTable.isDataTable($table)) {
-        const dt = $table.DataTable();
-
-        // Supprimer explicitement les boutons
-        try {
-            const $buttonsContainer = dt.buttons().container();
-            if ($buttonsContainer.length) {
-                $buttonsContainer.remove();
-            }
-        } catch (e) {
-            // Ignorer les erreurs si les boutons n'existent pas
-        }
-
-        // Destruction complète
-        dt.destroy(true);
-    }
-
-    // Nettoyer le wrapper s'il existe
-    const $wrapper = $table.closest('.dataTables_wrapper');
-    if ($wrapper.length) {
-        // Extraire la table du wrapper
-        $table.insertBefore($wrapper);
-        $wrapper.remove();
-    }
-
-    // Nettoyer les attributs DataTables
-    $table.removeClass('dataTable no-footer dtr-inline collapsed');
-    $table.removeAttr('id role aria-describedby style');
-}
-
-// Fonction d'initialisation unique et robuste
-function initializeDataTables() {
-    // Éviter les initialisations simultanées
-    if (isInitializing) {
-        return;
-    }
-
-    isInitializing = true;
-
-    $('.datatable').each(function() {
-        const $table = $(this);
-
-        // Vérifier que la table existe dans le DOM
-        if (!document.body.contains($table[0])) {
-            return;
-        }
-
-        // Destruction complète avant réinitialisation
-        destroyDataTable($table);
-
-        try {
-            // Réinitialiser DataTables
-            const dt = $table.DataTable(dataTableConfig);
-
-            // Forcer le positionnement des boutons avec un délai
-            setTimeout(() => {
-                const $buttonsContainer = dt.buttons().container();
-                const $wrapper = $table.closest('.dataTables_wrapper');
-                const $targetDiv = $wrapper.find('.col-md-6:first');
-
-                if ($targetDiv.length && $buttonsContainer.length) {
-                    // Vider et ajouter les boutons
-                    $targetDiv.empty().append($buttonsContainer);
-
-                    // Forcer l'affichage
-                    $buttonsContainer.show().css({
-                        'display': 'inline-block',
-                        'margin-bottom': '0'
-                    });
-                }
-            }, 50);
-
-        } catch (error) {
-            console.error('Erreur DataTables:', error);
-        }
-    });
-
-    isInitializing = false;
-}
-
-// Fonction de nettoyage complet
-function cleanupAllDataTables() {
-    $('.datatable').each(function() {
-        destroyDataTable($(this));
-    });
-
-    // Supprimer les wrappers orphelins
-    $('.dataTables_wrapper').each(function() {
-        if ($(this).find('.datatable').length === 0) {
-            $(this).remove();
-        }
-    });
-}
-
-// Variable de temporisation pour éviter les appels multiples
-let initTimeout = null;
-
-function scheduleDataTableInit() {
-    if (initTimeout) {
-        clearTimeout(initTimeout);
-    }
-
-    initTimeout = setTimeout(() => {
-        if (document.querySelector('.datatable')) {
-            initializeDataTables();
-        }
-    }, 150);
-}
-
-// Initialisation au chargement de la page
-document.addEventListener('DOMContentLoaded', function() {
-    scheduleDataTableInit();
-});
-
-// Configuration des hooks Livewire 3.x
-document.addEventListener('livewire:init', () => {
-    // Hook après la mise à jour du DOM
-    Livewire.hook('morph.updated', ({ el, component }) => {
-        scheduleDataTableInit();
-    });
-
-    // Hook après le commit complet
-    Livewire.hook('commit', ({ component }) => {
-        scheduleDataTableInit();
-    });
-
-    // Hook avant la mise à jour (nettoyage préventif)
-    Livewire.hook('morph.updating', ({ el }) => {
-        const $el = $(el);
-        if ($el.hasClass('datatable') || $el.find('.datatable').length) {
-            const $table = $el.hasClass('datatable') ? $el : $el.find('.datatable');
-            destroyDataTable($table);
-        }
-    });
-});
-
-// Navigation Livewire 3.x (mode SPA)
-document.addEventListener('livewire:navigated', function() {
-    scheduleDataTableInit();
-});
-
-// Avant navigation (nettoyage)
-document.addEventListener('livewire:navigating', function() {
-    cleanupAllDataTables();
-});
-
-// Événement personnalisé pour réinitialisation manuelle
-document.addEventListener('reinit-datatable', function() {
-    cleanupAllDataTables();
-    setTimeout(() => {
-        initializeDataTables();
-    }, 200);
-});
-
-// --- Fin Integration DataTables + Livewire ---
 </script>
 
 

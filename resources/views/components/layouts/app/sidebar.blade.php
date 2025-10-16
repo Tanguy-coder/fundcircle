@@ -129,7 +129,7 @@
             {{ $slot }}
 
             @fluxScripts
-            @include('layouts.partials.jquery')
+
 
         </body>
 </html>

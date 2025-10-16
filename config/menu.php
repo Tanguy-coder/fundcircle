@@ -8,57 +8,147 @@ return [
         'allowedTo' => [], // Everyone can see the dashboard
     ],
     [
-        'text' => 'Membres',
-        'url'  => '/membres',
+        'text' => 'Espace Membres',
         'icon' => 'fas fa-users',
         'allowedTo' => ['VIEW_MEMBRES'],
+        'submenu' => [
+            [
+                'text' => 'Liste & Ajout',
+                'url'  => '/membres',
+                'icon' => 'fas fa-list-ul',
+                'allowedTo' => ['VIEW_MEMBRES'],
+            ],
+            [
+                'text' => 'Requêtes Membres',
+                'url'  => '/membres-requetes',
+                'icon' => 'fas fa-search',
+                'allowedTo' => ['VIEW_MEMBRES_REQUETES'],
+            ]
+        ]
     ],
-
     [
-        'text' => 'Cycles',
-        'url'  => '/cycles',
+        'text' => 'Espace Cycle',
         'icon' => 'fas fa-sync-alt',
         'allowedTo' => ['VIEW_CYCLES'],
+        'submenu' => [
+            [
+                'text' => 'Liste & Ajout',
+                'url'  => '/cycles',
+                'icon' => 'fas fa-list-ul',
+                'allowedTo' => ['VIEW_CYCLES'],
+            ],
+            [
+                'text' => 'Requêtes Cycle',
+                'url'  => '/cycles-requetes',
+                'icon' => 'fas fa-search',
+                'allowedTo' => ['VIEW_CYCLES_REQUETES'],
+            ]
+        ]
     ],
     [
-        'text' => 'Adhesions',
-        'url'  => '/adhesions',
-        'icon' => 'fas fa-user-plus',
-        'allowedTo' => ['VIEW_ADHESIONS'],
-    ],
-    [
-        'text' => 'Séances',
-        'url'  => '/seances',
-        'icon' => 'fas fa-calendar-alt',
-        'allowedTo' => ['VIEW_SEANCES'],
-    ],
-    [
-        'text' => 'Prog Collecteur',
-        'url'  => '/collecteur-progs',
-        'icon' => 'fas fa-calendar-check',
-        'allowedTo' => ['VIEW_COLLECTEUR_PROGS'],
-    ],
-    [
-        'text' => 'Collectes',
-        'url'  => '/collectes',
+        'text' => 'Espace Adhesions',
         'icon' => 'fas fa-hand-holding-usd',
+        'allowedTo' => ['VIEW_ADHESIONS'],
+        'submenu' => [
+            [
+                'text' => 'Liste & Ajout',
+                'url'  => '/adhesions',
+                'icon' => 'fas fa-list-ul',
+                'allowedTo' => ['VIEW_ADHESIONS'],
+            ],
+            [
+                'text' => 'Requêtes Adhesions',
+                'url'  => '/adhesions-requetes',
+                'icon' => 'fas fa-search',
+                'allowedTo' => ['VIEW_ADHESIONS_REQUETES'],
+            ]
+        ]
+    ],
+    [
+        'text' => 'Espace Séances',
+        'icon' => 'fas fa-calendar-check',
+        'allowedTo' => ['VIEW_SESSIONS'],
+        'submenu' => [
+            [
+                'text' => 'Liste & Ajout',
+                'url'  => '/sessions',
+                'icon' => 'fas fa-list-ul',
+                'allowedTo' => ['VIEW_SESSIONS'],
+            ],
+            [
+                'text' => 'Requêtes Séances',
+                'url'  => '/sessions-requetes',
+                'icon' => 'fas fa-search',
+                'allowedTo' => ['VIEW_SESSIONS_REQUETES'],
+            ]
+        ]
+    ],
+    [
+        'text' => 'Espace Collecteurs',
+        'icon' => 'fas fa-user-tie',
+        'allowedTo' => ['VIEW_COLLECTEURS'],
+        'submenu' => [
+            [
+                'text' => 'Liste & Ajout',
+                'url'  => '/collecteurs',
+                'icon' => 'fas fa-list-ul',
+                'allowedTo' => ['VIEW_COLLECTEURS'],
+            ],
+            [
+                'text' => 'Requêtes Collecteurs',
+                'url'  => '/collecteurs-requetes',
+                'icon' => 'fas fa-search',
+                'allowedTo' => ['VIEW_COLLECTEURS_REQUETES'],
+            ]
+        ]
+    ],
+    [
+        'text' => 'Espace Collectes',
+        'icon' => 'fas fa-donate',
         'allowedTo' => ['VIEW_COLLECTES'],
+        'submenu' => [
+            [
+                'text' => 'Liste & Ajout',
+                'url'  => '/collectes',
+                'icon' => 'fas fa-list-ul',
+                'allowedTo' => ['VIEW_COLLECTES'],
+            ],
+            [
+                'text' => 'Requêtes Collectes',
+                'url'  => '/collectes-requetes',
+                'icon' => 'fas fa-search',
+                'allowedTo' => ['VIEW_COLLECTES_REQUETES'],
+            ]
+        ]
     ],
     [
-        'text' => 'Restitutions',
-        'url'  => '/restitutions',
-        'icon' => 'fas fa-undo',
+        'text' => 'Espace Restitutions',
+        'icon' => 'fas fa-receipt',
         'allowedTo' => ['VIEW_RESTITUTIONS'],
+        'submenu' => [
+            [
+                'text' => 'Liste & Ajout',
+                'url'  => '/restitutions',
+                'icon' => 'fas fa-list-ul',
+                'allowedTo' => ['VIEW_RESTITUTIONS'],
+            ],
+            [
+                'text' => 'Requêtes Restitutions',
+                'url'  => '/restitutions-requetes',
+                'icon' => 'fas fa-search',
+                'allowedTo' => ['VIEW_RESTITUTIONS_REQUETES'],
+            ]
+        ]
     ],
     [
-        'text'    => 'Paramètres',
+        'text'    => 'Espace Paramètres',
         'icon'    => 'fas fa-cogs',
         'allowedTo' => ['VIEW_SETTINGS'], // A general permission for the settings menu
         'submenu' => [
             [
                 'text' => 'Ministères',
                 'url'  => '/types',
-                'icon' => 'fas fa-tags',
+                'icon' => 'fas fa-sitemap',
                 'allowedTo' => ['VIEW_TYPES'],
             ],
             [
@@ -82,7 +172,7 @@ return [
             [
                 'text' => 'Journal des actions',
                 'url'  => '/action-logs',
-                'icon' => 'fas fa-history',
+                'icon' => 'fas fa-clipboard-list',
                 'allowedTo' => ['VIEW_ACTION_LOGS'],
             ],
         ],

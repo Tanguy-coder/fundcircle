@@ -5,6 +5,7 @@
         @include('layouts.partials.head')
         @yield('extra-head')
         @livewireStyles
+        @include('layouts.partials.jquery')
 
     </head>
     <body class="@auth hold-transition sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed bg-accent-foreground @else hold-transition login-page @endauth">
@@ -44,8 +45,7 @@
         </div>
         <!-- ./wrapper -->
 
-        <!-- jQuery -->
-        @include('layouts.partials.jquery')
+
         @yield('extra-js')
         @stack('scripts') {{-- This will render pushed scripts --}}
         @livewireScripts
