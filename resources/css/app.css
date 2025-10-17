@@ -88,3 +88,13 @@ select:focus[data-flux-control] {
     color: #842029; /* Tailwind red-800 equivalent */
     border-color: #f5c2c7;
 }
+
+/* Custom style for DataTables buttons to reduce bottom margin */
+/* Custom style for DataTables buttons container row to reduce bottom margin */
+.dataTables_wrapper .row:first-child {
+    margin-bottom: 0 !important;
+}
+
+.dataTables_wrapper .row:nth-child(2) {
+    margin-top: 0 !important;
+}

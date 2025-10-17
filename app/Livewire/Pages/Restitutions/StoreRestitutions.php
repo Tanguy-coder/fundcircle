@@ -79,6 +79,8 @@ class StoreRestitutions extends Component
             // Set static info for the view
             $membre = $this->restitution->adhesion->membre;
             $this->membreInfo = "{$membre->matricule} | {$membre->nom} {$membre->prenom}";
+        } else {
+            $this->date = now()->format('Y-m-d'); // Set default for new restitution
         }
         $this->user_id = auth()->id();
     }

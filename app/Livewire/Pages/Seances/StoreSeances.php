@@ -26,6 +26,8 @@ class StoreSeances extends Component
             $this->cycle_id = $this->seance->cycle_id;
             $this->date = $this->seance->date;
             $this->is_active = $this->seance->is_active;
+        } else {
+            $this->date = now()->format('Y-m-d'); // Set default for new seance
         }
         $this->user_id = auth()->id();
     }

@@ -53,6 +53,7 @@ class StoreMembres extends Component
             $this->type_id = $this->membre->type_id;
         } else {
             $this->matricule = $this->generateSequentialMatricule();
+            $this->date_inscription = now()->format('Y-m-d'); // Set default for new member
         }
         $this->user_id = auth()->id();
     }

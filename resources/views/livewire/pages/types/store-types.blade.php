@@ -1,11 +1,11 @@
 <div>
-    @include('layouts.partials.contentHeader', ['title' => $isEditMode ? 'Modifier le Type' : 'Ajouter un Type'])
+    @include('layouts.partials.contentHeader', ['title' => $isEditMode ? 'Modifier le Ministère' : 'Ajouter un Ministère'])
 
     <div class="content">
         <div class="container-fluid row">
             <div class="card card-primary card-outline col-md-6 offset-3">
                 <div class="card-header">
-                    <h3 class="card-title">{{ $isEditMode ? 'Modifier le Type' : 'Créer un nouveau Type' }}</h3>
+                    <h3 class="card-title">{{ $isEditMode ? 'Modifier le Ministère' : 'Créer un nouveau Ministère' }}</h3>
                 </div>
                 <form wire:submit.prevent="store">
                     <div class="card-body">

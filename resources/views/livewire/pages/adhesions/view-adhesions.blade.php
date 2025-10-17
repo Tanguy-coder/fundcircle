@@ -23,7 +23,7 @@
                                         <tr>
                                             <th>Membre</th>
                                             <th>Cycle</th>
-                                            <th>Type</th>
+                                            <th>Ministère</th>
                                             <th class="text-right">Montant Cotisé</th>
                                             <th class="text-center">Date Adhésion</th>
                                             <th class="text-center">Statut</th>

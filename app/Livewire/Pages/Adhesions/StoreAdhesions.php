@@ -9,11 +9,14 @@ use App\Models\Membre;
 use App\Models\Cycle;
 use App\Models\Type;
 use Livewire\Component;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 
 class StoreAdhesions extends Component
 {
     public ?Adhesion $adhesion = null;
     public bool $isEditMode = false;
+    public bool $isMassAdhesionMode = false;
 
     public ?int $membre_id = null;
     public ?int $type_id = null;
@@ -25,6 +28,11 @@ class StoreAdhesions extends Component
     public ?string $observaion = null;
     public bool $is_active = true;
     public ?int $user_id = null;
+
+    // Properties for mass adhesion
+    public $selectedMembers = []; // Stores adhesion data for selected members
+    public $selectAll = false;
+    public $search = '';
 
     public function mount($id = null)
     {
@@ -41,33 +49,136 @@ class StoreAdhesions extends Component
             $this->observaion = $this->adhesion->observaion;
             $this->is_active = $this->adhesion->is_active;
             $this->user_id = $this->adhesion->user_id;
+        } else {
+            // If no ID, it's either a single creation or mass adhesion
+            // We'll assume mass adhesion if the route is 'adhesions.create' and no member_id is pre-selected
+            if (request()->routeIs('adhesions.create') && !request()->has('membre_id')) {
+                $this->isMassAdhesionMode = true;
+                $this->date_adhesion = now()->format('Y-m-d');
+            } else { // For single adhesion creation
+                $this->date_adhesion = now()->format('Y-m-d');
+            }
         }
         $this->user_id = auth()->id();
     }
 
-    public function store(AdhesionService $adhesionService)
+    // Computed property for filtered members
+    #[Computed]
+    public function getFilteredMembers()
     {
-        $request = new StoreAdhesionRequest();
+        if (!$this->isMassAdhesionMode || !$this->cycle_id || !$this->type_id) {
+            return collect();
+        }
 
-        // Retrieve type_id from the selected member before validation
-        if ($this->membre_id) {
-            $membre = Membre::find($this->membre_id);
-            if ($membre) {
-                $this->type_id = $membre->type_id;
+        $query = Membre::where('type_id', $this->type_id)
+                       ->whereDoesntHave('adhesions', function ($q) {
+                           $q->where('cycle_id', $this->cycle_id);
+                       });
+
+        if ($this->search) {
+            $query->where(function ($q) {
+                $q->where('matricule', 'like', '%' . $this->search . '%')
+                  ->orWhere('nom', 'like', '%' . $this->search . '%')
+                  ->orWhere('prenom', 'like', '%' . $this->search . '%');
+            });
+        }
+
+        return $query->get();
+    }
+
+    public function updatedCycleId()
+    {
+        $this->resetMembersAndSelection();
+    }
+
+    public function updatedTypeId()
+    {
+        $this->resetMembersAndSelection();
+    }
+
+    public function updatedSearch()
+    {
+        // No need to reset selection here, just re-filter
+    }
+
+    public function resetMembersAndSelection()
+    {
+        $this->selectedMembers = [];
+        $this->selectAll = false;
+    }
+
+    public function updatedSelectAll($value)
+    {
+        $this->selectedMembers = [];
+        if ($value) {
+            foreach ($this->getFilteredMembers() as $member) {
+                $this->selectedMembers[$member->id] = [
+                    'budget' => 0,
+                    'mise' => 0,
+                    'objectif' => 0,
+                    'is_active' => true,
+                ];
             }
         }
+    }
 
-        $validated = $this->validate($request->rules());
+    public function store(AdhesionService $adhesionService)
+    {
+        if ($this->isMassAdhesionMode) {
+            $this->validate([
+                'date_adhesion' => 'required|date',
+                'cycle_id' => 'required|exists:cycles,id',
+                'type_id' => 'required|exists:types,id',
+                'selectedMembers' => 'required|array|min:1',
+                'selectedMembers.*.budget' => 'required|numeric|min:0',
+                'selectedMembers.*.mise' => 'required|numeric|min:0',
+                'selectedMembers.*.objectif' => 'required|numeric|min:0',
+                'selectedMembers.*.is_active' => 'boolean',
+            ]);
 
-        if ($this->isEditMode) {
-            $adhesionService->update($this->adhesion, $validated);
-            session()->flash('alert-success', 'Adhesion mise à jour avec succès.');
+            try {
+                foreach ($this->selectedMembers as $memberId => $adhesionData) {
+                    $adhesionService->create([ // Using the original create method
+                        'membre_id' => $memberId,
+                        'cycle_id' => $this->cycle_id,
+                        'type_id' => $this->type_id,
+                        'date_adhesion' => $this->date_adhesion,
+                        'budjet' => $adhesionData['budget'],
+                        'mise' => $adhesionData['mise'],
+                        'objectif' => $adhesionData['objectif'],
+                        'is_active' => $adhesionData['is_active'],
+                        'user_id' => $this->user_id,
+                    ]);
+                }
+
+                session()->flash('alert-success', 'Adhésions de masse enregistrées avec succès.');
+                return $this->redirectRoute('adhesions', navigate: true);
+            } catch (\Exception $e) {
+                session()->flash('alert-danger', "Erreur lors de l'enregistrement des adhésions: " . $e->getMessage());
+            }
         } else {
-            $adhesionService->create($validated);
-            session()->flash('alert-success', 'Adhesion créée avec succès.');
-        }
+            $request = new StoreAdhesionRequest();
 
-        return $this->redirectRoute('adhesions', navigate: true);
+            // Retrieve type_id from the selected member before validation
+            if ($this->membre_id) {
+                $membre = Membre::find($this->membre_id);
+                if ($membre) {
+                    $this->type_id = $membre->type_id;
+                }
+            }
+
+            $validated = $this->validate($request->rules());
+
+            if ($this->isEditMode) {
+                $adhesionService->update($this->adhesion, $validated);
+                session()->flash('alert-success', 'Adhesion mise à jour avec succès.');
+            } else {
+                $adhesionService->create($validated);
+                session()->flash('alert-success', 'Adhesion créée avec succès.');
+            }
+
+            return $this->redirectRoute('adhesions', navigate: true);
+        }
     }
 
     public function render()

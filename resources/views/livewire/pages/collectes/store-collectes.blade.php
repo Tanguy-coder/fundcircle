@@ -3,24 +3,26 @@
 
     <div class="content">
         <div class="container-fluid">
-            <div class="card card-primary card-outline rounded-xl">
+            <div class="card card-primary card-outline rounded-xl col-12">
                 <div class="card-header">
                     <h3 class="card-title">{{ $collecteInstance ? 'Modifier la Collecte' : 'Nouvelle Collecte' }}</h3>
                 </div>
                 @can('INSERT_COLLECTES')
                 <form wire:submit.prevent="save">
                     <div class="card-body">
-                        @if (session()->has('alert-success'))
-                            <p class="text-success text-center">{{ session('alert-success') }}</p>
-                        @endif
-                        @if (session()->has('alert-danger'))
-                            <p class="text-danger text-center">{{ session('alert-danger') }}</p>
+                        @if (session('alert-danger'))
+                        <div class="alert alert-danger alert-dismissible fade show animated slideInRight text-center" role="alert">
+                            <i class="fas fa-times-circle mr-2"></i> <strong class="text-center">{!! session('alert-danger') !!}</strong>
+                            <button type="button" class="close btn-dark" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
                         @endif
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="seance_id">Séance <span class="text-danger">*</span></label>
-                                    <select class="form-control @error('seance_id') is-invalid @enderror" id="seance_id" wire:model.live="seance_id" @if($collecteInstance) disabled @endif>
+                                    <select class="form-control select2bs4 @error('seance_id') is-invalid @enderror" id="seance_id" wire:model.live="seance_id" @if($collecteInstance) disabled @endif>
                                         <option value="">Choisir une séance</option>
                                         @foreach($seances as $seance)
                                             <option value="{{ $seance->id }}">{{ date('d/m/Y', strtotime($seance->date)) }} ({{ $seance->cycle->libelle }})</option>
@@ -31,9 +33,9 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label for="type_id">Type <span class="text-danger">*</span></label>
-                                    <select class="form-control @error('type_id') is-invalid @enderror" id="type_id" wire:model.live="type_id" @if($collecteInstance) disabled @endif>
-                                        <option value="">Choisir un type</option>
+                                    <label for="type_id">Ministère <span class="text-danger">*</span></label>
+                                    <select class="form-control select2bs4 @error('type_id') is-invalid @enderror" id="type_id" wire:model.live="type_id" @if($collecteInstance) disabled @endif>
+                                        <option value="">Choisir un ministère</option>
                                         @foreach($types as $type)
                                             <option value="{{ $type->id }}">{{ $type->libelle }}</option>
                                         @endforeach
@@ -71,7 +73,7 @@
                                     <tr>
                                         <th>Mlle</th>
                                         <th>Membre</th>
-                                        <th>Type</th>
+                                        <th>Ministère</th>
                                         <th>Mise</th>
                                         <th>Montant</th>
                                     </tr>
@@ -114,6 +116,27 @@
 
 @push('scripts')
 <script>
+    $(function () {
+        // Initialize Select2 Elements
+        $('#seance_id').select2({
+            theme: 'bootstrap4'
+        }).on('change', function () {
+            @this.set('seance_id', $(this).val());
+        });
+
+        $('#type_id').select2({
+            theme: 'bootstrap4'
+        }).on('change', function () {
+            @this.set('type_id', $(this).val());
+        });
+
+        $('#collecteur_id').select2({
+            theme: 'bootstrap4'
+        }).on('change', function () {
+            @this.set('collecteur_id', $(this).val());
+        });
+    });
+
     function formatAmountInputs() {
         document.querySelectorAll('.amount-input').forEach(function (input) {
             // Prevent adding listeners twice
@@ -137,6 +160,10 @@
 
         Livewire.hook('morph.updated', ({ el, component }) => {
             formatAmountInputs();
+            // Re-initialize Select2 after Livewire updates the DOM
+            $('#seance_id').select2({ theme: 'bootstrap4' });
+            $('#type_id').select2({ theme: 'bootstrap4' });
+            $('#collecteur_id').select2({ theme: 'bootstrap4' });
         });
     });
 </script>

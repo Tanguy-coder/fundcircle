@@ -97,7 +97,7 @@
                 <section class="col-lg-12">
                     <div class="card">
                         <div class="card-header">
-                            <h3 class="card-title"><i class="fas fa-chart-bar mr-1"></i>Évolution des cotisations par type</h3>
+                            <h3 class="card-title"><i class="fas fa-chart-bar mr-1"></i>Évolution des cotisations par ministère</h3>
                         </div>
                         <div class="card-body">
                             <canvas id="collectionsByTypeChart" style="height: 300px;"></canvas>
@@ -110,7 +110,7 @@
                 <section class="col-lg-12">
                     <div class="card">
                         <div class="card-header">
-                            <h3 class="card-title"><i class="fas fa-chart-bar mr-1"></i>Évolution des retraits par type</h3>
+                            <h3 class="card-title"><i class="fas fa-chart-bar mr-1"></i>Évolution des retraits par ministère</h3>
                         </div>
                         <div class="card-body">
                             <canvas id="restitutionsByTypeChart" style="height: 300px;"></canvas>
@@ -127,7 +127,7 @@
                         <div class="card-header">
                             <h3 class="card-title">
                                 <i class="fas fa-chart-pie mr-1"></i>
-                                Membres par Type
+                                Membres par Ministère
                             </h3>
                         </div><!-- /.card-header -->
                         <div class="card-body">

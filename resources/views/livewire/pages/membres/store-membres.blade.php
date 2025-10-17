@@ -102,7 +102,7 @@
                                 </div>
 
                                 <div class="form-group" wire:ignore>
-                                    <label for="type_id">Type <span class="text-danger">*</span></label>
+                                    <label for="type_id">Ministère <span class="text-danger">*</span></label>
                                     <select class="form-control select2bs4 @error('type_id') is-invalid @enderror" id="type_id" wire:model.defer="type_id">
                                         <option value="">Choisir...</option>
                                         @foreach($types as $type)

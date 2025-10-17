@@ -131,7 +131,7 @@ class StoreCollectes extends Component
                 $this->collectors = $collecteService->getCollectorsForCycleAndType($seance->cycle_id, $this->type_id);
 
                 if ($this->collectors->isEmpty()) {
-                    session()->flash('alert-danger', 'Aucun collecteur programmé pour ce type dans ce cycle.');
+                    session()->flash('alert-danger', 'Aucun collecteur programmé pour ce ministère dans ce cycle.');
                 }
             }
         }

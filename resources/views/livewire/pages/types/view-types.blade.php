@@ -1,5 +1,5 @@
 <div>
-    @include('layouts.partials.contentHeader', ['title' => 'Gestion des Types'])
+    @include('layouts.partials.contentHeader', ['title' => 'Gestion des Ministères'])
     <!-- Main content -->
     <section class="content">
         <div class="container-fluid">
@@ -7,7 +7,7 @@
                 <div class="col-12">
                     <div class="card shadow-xs rounded-xl border-primary card-primary card-outline">
                         <div class="card-header">
-                            <h3 class="card-title">Liste des Types</h3>
+                            <h3 class="card-title">Liste des Ministères</h3>
                             <div class="card-tools">
                                 @can('INSERT_TYPES')
                                 <a href="{{ route('types.create') }}" class="btn btn-primary btn-sm" wire:navigate>
@@ -47,7 +47,7 @@
                                                 </a>
                                                 @endcan
                                                 @can('DELETE_TYPES')
-                                                <button wire:click="deleteType({{ $type->id }})" wire:confirm="Êtes-vous sûr de vouloir supprimer ce type ?" class="btn btn-danger btn-sm">
+                                                <button wire:click="deleteType({{ $type->id }})" wire:confirm="Êtes-vous sûr de vouloir supprimer ce ministère ?" class="btn btn-danger btn-sm">
                                                     <i class="fas fa-trash"></i>
                                                 </button>
                                                 @endcan
@@ -55,7 +55,7 @@
                                         </tr>
                                         @empty
                                         <tr>
-                                            <td colspan="5" class="text-center">Aucun type trouvé.</td>
+                                            <td colspan="5" class="text-center">Aucun ministère trouvé.</td>
                                         </tr>
                                         @endforelse
                                     </tbody>

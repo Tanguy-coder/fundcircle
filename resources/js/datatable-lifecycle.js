@@ -10,7 +10,7 @@ const dataTableConfig = {
     ordering: true,
     info: true,
     buttons: ["copy", "csv", "excel", "pdf", "print", "colvis"],
-    dom: '<"row"<"col-sm-12 col-md-6"B><"col-sm-12 col-md-6"f>><"row"<"col-sm-12"tr>><"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+    dom: '<"row"<"col-sm-12"Bf>><"row"<"col-sm-12"tr>><"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
     language: {
         url: "/assets/i18n/fr-FR.json"
     }
@@ -51,6 +51,32 @@ function destroyDataTable($table) {
     $table.removeAttr('id role aria-describedby style');
 }
 
+// Fonction pour valider la structure de la table
+function validateTableStructure($table) {
+    const $thead = $table.find('thead');
+    const $tbody = $table.find('tbody');
+
+    if ($thead.length === 0 || $tbody.length === 0) {
+        console.warn('DataTables: Table missing thead or tbody. Skipping initialization.', $table[0]);
+        return false;
+    }
+
+    const headerCols = $thead.find('th').length;
+    const firstRowCols = $tbody.find('tr:first td').length;
+
+    if (headerCols === 0) {
+        console.warn('DataTables: Table thead has no th elements. Skipping initialization.', $table[0]);
+        return false;
+    }
+
+    if (firstRowCols > 0 && headerCols !== firstRowCols) {
+        console.warn(`DataTables: Mismatch between header columns (${headerCols}) and first row columns (${firstRowCols}). Skipping initialization.`, $table[0]);
+        return false;
+    }
+
+    return true;
+}
+
 // Fonction d'initialisation unique et robuste
 function initializeDataTables() {
     // Éviter les initialisations simultanées
@@ -71,27 +97,14 @@ function initializeDataTables() {
         // Destruction complète avant réinitialisation
         destroyDataTable($table);
 
+        // Valider la structure de la table avant l'initialisation
+        if (!validateTableStructure($table)) {
+            return;
+        }
+
         try {
             // Réinitialiser DataTables
             const dt = $table.DataTable(dataTableConfig);
-
-            // Forcer le positionnement des boutons avec un délai
-            setTimeout(() => {
-                const $buttonsContainer = dt.buttons().container();
-                const $wrapper = $table.closest('.dataTables_wrapper');
-                const $targetDiv = $wrapper.find('.col-md-6:first');
-
-                if ($targetDiv.length && $buttonsContainer.length) {
-                    // Vider et ajouter les boutons
-                    $targetDiv.empty().append($buttonsContainer);
-
-                    // Forcer l'affichage
-                    $buttonsContainer.show().css({
-                        'display': 'inline-block',
-                        'margin-bottom': '0'
-                    });
-                }
-            }, 50);
 
         } catch (error) {
             console.error('Erreur DataTables:', error);

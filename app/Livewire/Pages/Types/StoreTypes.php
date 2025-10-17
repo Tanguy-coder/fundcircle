@@ -66,10 +66,10 @@ class StoreTypes extends Component
         if ($this->isEditMode) {
             $type = $this->typeService->getTypeById($this->typeId);
             $this->typeService->updateType($type, $data);
-            session()->flash('alert-success', 'Type mis à jour avec succès.');
+            session()->flash('alert-success', 'Ministère mis à jour avec succès.');
         } else {
             $this->typeService->createType($data);
-            session()->flash('alert-success', 'Type créé avec succès.');
+            session()->flash('alert-success', 'Ministère créé avec succès.');
         }
 
         return $this->redirectRoute('types', navigate: true);
@@ -77,6 +77,6 @@ class StoreTypes extends Component
 
     public function render()
     {
-        return view('livewire.pages.types.store-types')->layout('layouts.base', ['title' => 'Gestion des Types']);
+        return view('livewire.pages.types.store-types')->layout('layouts.base', ['title' => 'Gestion des Ministères']);
     }
 }

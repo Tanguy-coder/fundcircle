@@ -35,6 +35,9 @@ class StoreCycles extends Component
             $this->date_fin = $this->cycle->date_fin->format('Y-m-d');
             $this->is_active = $this->cycle->is_active;
             $this->user_id = $this->cycle->user_id;
+        } else {
+            $this->date_debut = now()->format('Y-m-d');
+            $this->date_fin = now()->format('Y-m-d');
         }
         $this->user_id = auth()->id();
     }

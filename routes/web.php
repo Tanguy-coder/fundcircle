@@ -88,9 +88,9 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get(('/seances/{id}/edit'), \App\Livewire\Pages\Seances\StoreSeances::class)->name('seances.edit')->middleware('permission:UPDATE_SEANCES');
 
     // Prog Collecteurs Management Routes
-    Route::get(('/collecteur-progs'), \App\Livewire\Pages\ProgCollecteurs\ViewProgCollecteurs::class)->name('prog-collecteurs')->middleware('permission:VIEW_COLLECTEUR_PROGS');
-    Route::get(('/collecteur-progs/create'), \App\Livewire\Pages\ProgCollecteurs\StoreProgCollecteurs::class)->name('prog-collecteurs.create')->middleware('permission:INSERT_COLLECTEUR_PROGS');
-    Route::get(('/collecteur-progs/{id}/edit'), \App\Livewire\Pages\ProgCollecteurs\StoreProgCollecteurs::class)->name('prog-collecteurs.edit')->middleware('permission:UPDATE_COLLECTEUR_PROGS');
+    Route::get(('/prog-collecteurs'), \App\Livewire\Pages\ProgCollecteurs\ViewProgCollecteurs::class)->name('prog-collecteurs')->middleware('permission:VIEW_COLLECTEUR_PROGS');
+    Route::get(('/prog-collecteurs/create'), \App\Livewire\Pages\ProgCollecteurs\StoreProgCollecteurs::class)->name('prog-collecteurs.create')->middleware('permission:INSERT_COLLECTEUR_PROGS');
+    Route::get(('/prog-collecteurs/{id}/edit'), \App\Livewire\Pages\ProgCollecteurs\StoreProgCollecteurs::class)->name('prog-collecteurs.edit')->middleware('permission:UPDATE_COLLECTEUR_PROGS');
 
     // Collectes Management Routes
     Route::get(('/collectes'),ViewCollectes::class)->name('collectes')->middleware('permission:VIEW_COLLECTES');

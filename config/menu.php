@@ -67,36 +67,36 @@ return [
     [
         'text' => 'Espace Séances',
         'icon' => 'fas fa-calendar-check',
-        'allowedTo' => ['VIEW_SESSIONS'],
+        'allowedTo' => ['VIEW_SEANCES'],
         'submenu' => [
             [
                 'text' => 'Liste & Ajout',
-                'url'  => '/sessions',
+                'url'  => '/seances',
                 'icon' => 'fas fa-list-ul',
-                'allowedTo' => ['VIEW_SESSIONS'],
+                'allowedTo' => ['VIEW_SEANCES'],
             ],
             [
                 'text' => 'Requêtes Séances',
-                'url'  => '/sessions-requetes',
+                'url'  => '/seances-requetes',
                 'icon' => 'fas fa-search',
                 'allowedTo' => ['VIEW_SESSIONS_REQUETES'],
             ]
         ]
     ],
     [
-        'text' => 'Espace Collecteurs',
+        'text' => 'Espace Prog Collecteurs',
         'icon' => 'fas fa-user-tie',
         'allowedTo' => ['VIEW_COLLECTEURS'],
         'submenu' => [
             [
                 'text' => 'Liste & Ajout',
-                'url'  => '/collecteurs',
+                'url'  => '/prog-collecteurs',
                 'icon' => 'fas fa-list-ul',
                 'allowedTo' => ['VIEW_COLLECTEURS'],
             ],
             [
                 'text' => 'Requêtes Collecteurs',
-                'url'  => '/collecteurs-requetes',
+                'url'  => '/prog-collecteurs-requetes',
                 'icon' => 'fas fa-search',
                 'allowedTo' => ['VIEW_COLLECTEURS_REQUETES'],
             ]

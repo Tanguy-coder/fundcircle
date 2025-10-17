@@ -23,7 +23,7 @@
                                         <p class="form-control-static">{{ $membreInfo }}</p>
                                     </div>
                                 @else
-                                    <div class="form-group" >
+                                    <div class="form-group" wire:ignore>
                                         <label for="cycle_id">Cycle <span class="text-danger">*</span></label>
                                         <select class="form-control @error('cycle_id') is-invalid @enderror" id="cycle_id" wire:model.live="cycle_id">
                                             <option value="">Choisir un cycle</option>
@@ -34,8 +34,7 @@
                                         @error('cycle_id') <span class="text-danger">{{ $message }}</span> @enderror
                                     </div>
 
-                                    <div class="form-group">
-                                        <label for="adhesion_id">Adhérent(e) <span class="text-danger">*</span></label>
+                                    <div class="form-group" wire:ignore>
                                         <select class="form-control" id="adhesion_id" wire:model="adhesion_id">
                                             <option value="">Choisir une adhésion</option>
                                             @foreach($adhesions as $adhesion)
@@ -84,3 +83,29 @@
         </div>
     </div>
 </div>
+@push('scripts')
+<script>
+    $(function () {
+        // Initialize Select2 Elements
+        $('#cycle_id').select2({
+            theme: 'bootstrap4'
+        }).on('change', function () {
+            @this.set('cycle_id', $(this).val());
+        });
+
+        $('#adhesion_id').select2({
+            theme: 'bootstrap4'
+        }).on('change', function () {
+            @this.set('adhesion_id', $(this).val());
+        });
+    });
+
+    document.addEventListener('livewire:init', () => {
+        Livewire.hook('morph.updated', ({ el, component }) => {
+            // Re-initialize Select2 after Livewire updates the DOM
+            $('#cycle_id').select2({ theme: 'bootstrap4' });
+            $('#adhesion_id').select2({ theme: 'bootstrap4' });
+        });
+    });
+</script>
+@endpush

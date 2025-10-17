@@ -50,7 +50,7 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="6" class="text-center">Aucune collecte trouvée.</td>
+                                                <td colspan="7" class="text-center">Aucune collecte trouvée.</td>
                                             </tr>
                                         @endforelse
                                     </tbody>

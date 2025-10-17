@@ -24,10 +24,10 @@ class ViewTypes extends Component
         if ($type) {
             $this->authorize('delete', $type);
             $this->typeService->deleteType($type);
-            session()->flash('success', 'Type supprimé avec succès.');
+            session()->flash('success', 'Ministère supprimé avec succès.');
             $this->dispatch('datatableUpdated');
         } else {
-            session()->flash('error', 'Type non trouvé.');
+            session()->flash('error', 'Ministère non trouvé.');
         }
         return redirect()->route('types');
     }
@@ -38,6 +38,6 @@ class ViewTypes extends Component
         $types = Type::paginate(10);
         return view('livewire.pages.types.view-types', [
             'types' => $types,
-        ])->layout('layouts.base', ['title' => 'Gestion des Types']);
+        ])->layout('layouts.base', ['title' => 'Gestion des Ministères']);
     }
 }

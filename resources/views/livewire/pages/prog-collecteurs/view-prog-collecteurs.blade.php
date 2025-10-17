@@ -22,7 +22,7 @@
                                     <thead>
                                         <tr>
                                             <th>Collecteur</th>
-                                            <th>Type</th>
+                                            <th>Ministère</th>
                                             <th>Cycle</th>
                                             <th class="text-center">Créé par</th>
                                             <th class="text-center">Actions</th>

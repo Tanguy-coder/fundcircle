@@ -27,7 +27,7 @@
                                             <th class="text-center">Bénéficiaire</th>
                                             <th class="text-center">Email</th>
                                             <th class="text-center">Téléphone</th>
-                                            <th class="text-center">Type</th>
+                                            <th class="text-center">Ministère</th>
                                             <th class="text-center">Actif</th>
                                             <th class="text-center">Actions</th>
                                         </tr>

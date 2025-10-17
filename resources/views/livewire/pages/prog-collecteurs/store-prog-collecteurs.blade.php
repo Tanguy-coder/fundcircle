@@ -24,9 +24,9 @@
                                 @error('collecteur_id') <span class="text-danger">{{ $message }}</span> @enderror
 
                                 <div class="form-group" wire:ignore>
-                                    <label for="type_id">Type <span class="text-danger">*</span></label>
+                                    <label for="type_id">Ministère <span class="text-danger">*</span></label>
                                     <select class="form-control select2bs4 @error('type_id') is-invalid @enderror" id="type_id">
-                                        <option value="">Choisir un type</option>
+                                        <option value="">Choisir un ministère</option>
                                         @foreach($types as $type)
                                             <option value="{{ $type->id }}" @if($type->id == $type_id) selected @endif>{{ $type->libelle }}</option>
                                         @endforeach
