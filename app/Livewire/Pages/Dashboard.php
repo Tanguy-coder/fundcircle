@@ -2,7 +2,10 @@
 
 namespace App\Livewire\Pages;
 
-use App\Services\DashboardService;
+use App\Models\Seance;
+use App\Models\Cycle;
+use App\Services\SeanceService;
+use App\Services\CycleService;
 use Livewire\Component;
 
 class Dashboard extends Component
@@ -20,7 +23,28 @@ class Dashboard extends Component
     public $restitutionsByType;
     public $chartLabels;
 
-    public function mount(DashboardService $dashboardService)
+    // New properties for session notifications
+    public $seancesToClose = [];
+    public $seancesClosingSoon = [];
+    public $selectedSeancesToClose = [];
+    public $selectAllSeancesToClose = false;
+
+    // New properties for cycle notifications
+    public $cyclesToClose = [];
+    public $cyclesClosingSoon = [];
+    public $selectedCyclesToClose = [];
+    public $selectAllCyclesToClose = false;
+
+    protected SeanceService $seanceService;
+    protected CycleService $cycleService;
+
+    public function boot(SeanceService $seanceService, CycleService $cycleService)
+    {
+        $this->seanceService = $seanceService;
+        $this->cycleService = $cycleService;
+    }
+
+    public function mount(\App\Services\DashboardService $dashboardService)
     {
         $data = $dashboardService->getData();
 
@@ -36,6 +60,133 @@ class Dashboard extends Component
         $this->chartLabels = $data['chartLabels'];
         $this->collectionsByType = $data['collectionsByType'];
         $this->restitutionsByType = $data['restitutionsByType'];
+
+        $this->loadSeanceNotifications();
+        $this->loadCycleNotifications();
+    }
+
+    private function loadSeanceNotifications()
+    {
+        $today = now()->startOfDay();
+        $fiveDaysFromNow = now()->addDays(5)->endOfDay();
+
+        $this->seancesToClose = Seance::where('is_active', true)
+            ->where('date', '<=', $today->format('Y-m-d'))
+            ->with('cycle')
+            ->get();
+
+        $this->seancesClosingSoon = Seance::where('is_active', true)
+            ->where('date', '>', $today->format('Y-m-d'))
+            ->where('date', '<=', $fiveDaysFromNow->format('Y-m-d'))
+            ->with('cycle')
+            ->get();
+    }
+
+    private function loadCycleNotifications()
+    {
+        $today = now()->startOfDay();
+        $fiveDaysFromNow = now()->addDays(5)->endOfDay();
+
+        $this->cyclesToClose = Cycle::where('is_active', true)
+            ->where('date_fin', '<=', $today->format('Y-m-d'))
+            ->get();
+
+        $this->cyclesClosingSoon = Cycle::where('is_active', true)
+            ->where('date_fin', '>', $today->format('Y-m-d'))
+            ->where('date_fin', '<=', $fiveDaysFromNow->format('Y-m-d'))
+            ->get();
+    }
+
+    public function updatedSelectAllSeancesToClose($value)
+    {
+        $this->selectedSeancesToClose = [];
+        if ($value) {
+            foreach ($this->seancesToClose as $seance) {
+                $this->selectedSeancesToClose[] = $seance->id;
+            }
+            foreach ($this->seancesClosingSoon as $seance) {
+                $this->selectedSeancesToClose[] = $seance->id;
+            }
+        }
+    }
+
+    public function closeSeance($seanceId)
+    {
+        try {
+            $seance = Seance::findOrFail($seanceId);
+            $this->seanceService->updateSeance($seance, ['is_active' => false]);
+            session()->flash('alert-success', 'Séance fermée avec succès.');
+            $this->loadSeanceNotifications(); // Refresh the list
+        } catch (\Exception $e) {
+            session()->flash('alert-danger', "Erreur lors de la fermeture de la séance: " . $e->getMessage());
+        }
+    }
+
+    public function closeSelectedSeances()
+    {
+        if (empty($this->selectedSeancesToClose)) {
+            session()->flash('alert-danger', "Aucune séance sélectionnée à fermer.");
+            return;
+        }
+
+        try {
+            foreach ($this->selectedSeancesToClose as $seanceId) {
+                $seance = Seance::findOrFail($seanceId);
+                $this->seanceService->updateSeance($seance, ['is_active' => false]);
+            }
+            session()->flash('alert-success', 'Séances sélectionnées fermées avec succès.');
+            $this->selectedSeancesToClose = []; // Clear selection
+            $this->selectAllSeancesToClose = false;
+            $this->loadSeanceNotifications(); // Refresh the list
+        } catch (\Exception $e) {
+            session()->flash('alert-danger', "Erreur lors de la fermeture des séances: " . $e->getMessage());
+        }
+    }
+
+    public function updatedSelectAllCyclesToClose($value)
+    {
+        $this->selectedCyclesToClose = [];
+        if ($value) {
+            foreach ($this->cyclesToClose as $cycle) {
+                $this->selectedCyclesToClose[] = $cycle->id;
+            }
+            foreach ($this->cyclesClosingSoon as $cycle) {
+                $this->selectedCyclesToClose[] = $cycle->id;
+            }
+        }
+    }
+
+    public function closeCycle($cycleId)
+    {
+        try {
+            $cycle = Cycle::findOrFail($cycleId);
+            $this->cycleService->updateCycle($cycle, ['is_active' => false]);
+            session()->flash('alert-success', 'Cycle fermé avec succès.');
+            $this->loadCycleNotifications(); // Refresh the list
+        } catch (\Exception $e) {
+            session()->flash('alert-danger', "Erreur lors de la fermeture du cycle: " . $e->getMessage());
+        }
+    }
+
+    public function closeSelectedCycles()
+    {
+        if (empty($this->selectedCyclesToClose)) {
+            session()->flash('alert-danger', "Aucun cycle sélectionné à fermer.");
+            return;
+        }
+
+        try {
+            foreach ($this->selectedCyclesToClose as $cycleId) {
+                $cycle = Cycle::findOrFail($cycleId);
+                $this->cycleService->updateCycle($cycle, ['is_active' => false]);
+            }
+            session()->flash('alert-success', 'Cycles sélectionnés fermés avec succès.');
+            $this->selectedCyclesToClose = []; // Clear selection
+            $this->selectAllCyclesToClose = false;
+            $this->loadCycleNotifications(); // Refresh the list
+        } catch (\Exception $e) {
+            session()->flash('alert-danger', "Erreur lors de la fermeture des cycles: " . $e->getMessage());
+        }
     }
 
     public function render()
