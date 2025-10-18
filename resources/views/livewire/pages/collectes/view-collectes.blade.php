@@ -37,7 +37,7 @@
                                                 <td>{{ $collecte->collecteur->nom }} {{ $collecte->collecteur->prenom }}</td>
                                                 <td>{{ $collecte->seance->cycle->libelle}}</td>
                                                 <td class="text-center">{{ date('d/m/Y', strtotime($collecte->seance->date))  }}</td>
-                                                <td class="text-right">{{ number_format($collecte->montant, 2, ',', ' ') }}</td>
+                                                <td class="text-right">{{ number_format($collecte->montant, 0, ',', ' ') }}</td>
                                                 <td class="text-center">{{ $collecte->user->username ?? 'N/A' }} le {{ date('d/m/Y à H:i', strtotime($collecte->created_at)) }}</td>
                                                 <td class="text-center">
                                                     @can('UPDATE_COLLECTES')

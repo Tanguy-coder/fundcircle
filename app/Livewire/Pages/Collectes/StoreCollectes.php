@@ -46,7 +46,7 @@ class StoreCollectes extends Component
 
                 // Charger l'adhérent unique et son montant
                 $this->adhesions = collect([$collecte->adhesion]);
-                $this->amounts[$collecte->adhesion_id] = $collecte->montant;
+                $this->amounts[$collecte->adhesion_id] = number_format($collecte->montant, 0, ',', ' ');
             }
         } else {
             // Mode création : charger les listes pour les selects

@@ -13,7 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'permission' => \App\Http\Middleware\CheckPermission::class,
-        ]);
+        ])->append(
+            Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

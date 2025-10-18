@@ -18,6 +18,9 @@ class MembreService
 
     public function createMembre(array $data)
     {
+        if (isset($data['email']) && $data['email'] === '') {
+            $data['email'] = null;
+        }
         return Membre::create($data);
     }
 

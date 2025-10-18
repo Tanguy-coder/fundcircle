@@ -28,4 +28,12 @@ class StoreAdhesionRequest extends FormRequest
             'user_id' => ['required', 'integer', 'exists:users,id'],
         ];
     }
+
+    protected function prepareForValidation()
+    {
+        $this->merge([
+            'budjet' => is_string($this->budjet) ? str_replace(' ', '', $this->budjet) : $this->budjet,
+            'mise' => is_string($this->mise) ? str_replace(' ', '', $this->mise) : $this->mise,
+        ]);
+    }
 }

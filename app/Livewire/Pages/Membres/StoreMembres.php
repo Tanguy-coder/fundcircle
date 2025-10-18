@@ -22,7 +22,7 @@ class StoreMembres extends Component
     public ?string $tuteur = null;
     public string $cni = '';
     public string $address = '';
-    public string $email = '';
+    public ?string $email = null;
     public string $telephone1 = '';
     public string $telephone2 = '';
     public string $date_inscription = '';

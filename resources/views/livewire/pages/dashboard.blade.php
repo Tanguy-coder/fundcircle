@@ -111,54 +111,10 @@
                 </div>
             </div>
 
-            <!-- Graphiques -->
             <div class="row mb-4">
-                <div class="col-lg-6">
-                    <div class="card shadow-sm border-0">
-                        <div class="card-header bg-white border-bottom">
-                            <h5 class="mb-0 text-dark">
-                                <i class="fas fa-chart-bar text-primary mr-2"></i>Cotisations par Ministère
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <canvas id="collectionsByTypeChart" height="250"></canvas>
-                        </div>
-                    </div>
-                </div>
+                <!-- Gestion des Séances -->
 
-                <div class="col-lg-6">
-                    <div class="card shadow-sm border-0">
-                        <div class="card-header bg-white border-bottom">
-                            <h5 class="mb-0 text-dark">
-                                <i class="fas fa-chart-bar text-info mr-2"></i>Retraits par Ministère
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <canvas id="restitutionsByTypeChart" height="250"></canvas>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Distribution Membres -->
-            <div class="row mb-4">
-                <div class="col-12">
-                    <div class="card shadow-sm border-0">
-                        <div class="card-header bg-white border-bottom">
-                            <h5 class="mb-0 text-dark">
-                                <i class="fas fa-chart-pie text-success mr-2"></i>Distribution Membres par Ministère
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <canvas id="membresByTypeChart" height="280"></canvas>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Gestion des Séances -->
-            <div class="row mb-4">
-                <div class="col-12">
+                <div class="col-md-6">
                     <div class="card shadow-sm border-0">
                         <div class="card-header bg-white border-bottom">
                             <div class="d-flex justify-content-between align-items-center">
@@ -282,11 +238,10 @@
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Gestion des Cycles -->
-            <div class="row mb-4">
-                <div class="col-12">
+                <!-- Gestion des Cycles -->
+
+                <div class="col-md-6">
                     <div class="card shadow-sm border-0">
                         <div class="card-header bg-white border-bottom">
                             <div class="d-flex justify-content-between align-items-center">
@@ -412,9 +367,54 @@
                 </div>
             </div>
 
-            <!-- Dernières Activités -->
-            <div class="row">
-                <div class="col-12">
+
+
+            <!-- Graphiques -->
+            <div class="row mb-4">
+                <div class="col-lg-6">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white border-bottom">
+                            <h5 class="mb-0 text-dark">
+                                <i class="fas fa-chart-bar text-primary mr-2"></i>Cotisations par Ministère
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="collectionsByTypeChart" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white border-bottom">
+                            <h5 class="mb-0 text-dark">
+                                <i class="fas fa-chart-bar text-info mr-2"></i>Retraits par Ministère
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="restitutionsByTypeChart" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Distribution Membres -->
+            <div class="row mb-2">
+                <div class="col-md-6">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white border-bottom">
+                            <h5 class="mb-0 text-dark">
+                                <i class="fas fa-chart-pie text-success mr-2"></i>Distribution Membres par Ministère
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="membresByTypeChart" height="500"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dernières Activités -->
+                <div class="col-md-6">
                     <div class="card shadow-sm border-0">
                         <div class="card-header bg-white border-bottom">
                             <h5 class="mb-0 text-dark">
@@ -450,6 +450,8 @@
                     </div>
                 </div>
             </div>
+
+
         </div>
     </section>
 

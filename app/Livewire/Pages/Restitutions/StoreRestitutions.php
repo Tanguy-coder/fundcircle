@@ -71,7 +71,7 @@ class StoreRestitutions extends Component
             $this->restitution = Restitution::findOrFail($id);
             $this->isEditMode = true;
             $this->adhesion_id = $this->restitution->adhesion_id;
-            $this->montant = $this->restitution->montant;
+            $this->montant = number_format($this->restitution->montant, 0, ',', ' '); // Format for display
             $this->date = $this->restitution->date;
             $this->details = $this->restitution->details;
             $this->cycle_id = $this->restitution->adhesion->cycle_id;

@@ -34,7 +34,7 @@
                                             <tr>
                                                 <td>{{ $restitution->adhesion->membre->nom }} {{ $restitution->adhesion->membre->prenom }}</td>
                                                 <td>{{ $restitution->adhesion->membre->nom }} {{ $restitution->adhesion->membre->prenom }}</td>
-                                                <td class="text-right">{{ number_format($restitution->montant, 2, ',', ' ') }}</td>
+                                                <td class="text-right">{{ number_format($restitution->montant, 0, ',', ' ') }}</td>
                                                 <td class="text-center">{{ \Carbon\Carbon::parse($restitution->date_restitution)->format('d/m/Y') }}</td>
                                                 <td class="text-center">{{ $restitution->user->username ?? 'N/A' }}</td>
                                                 <td class="text-center">

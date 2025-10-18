@@ -42,8 +42,8 @@ class StoreAdhesions extends Component
             $this->membre_id = $this->adhesion->membre_id;
             $this->type_id = $this->adhesion->type_id;
             $this->cycle_id = $this->adhesion->cycle_id;
-            $this->budjet = $this->adhesion->budjet;
-            $this->mise = $this->adhesion->mise;
+            $this->budjet = number_format($this->adhesion->budjet, 0, ',', ' ');
+            $this->mise = number_format($this->adhesion->mise, 0, ',', ' ');
             $this->date_adhesion = $this->adhesion->date_adhesion;
             $this->objectif = $this->adhesion->objectif;
             $this->observaion = $this->adhesion->observaion;
@@ -125,6 +125,12 @@ class StoreAdhesions extends Component
     public function store(AdhesionService $adhesionService)
     {
         if ($this->isMassAdhesionMode) {
+            // Un-format amounts for mass adhesion
+            foreach ($this->selectedMembers as $memberId => $adhesionData) {
+                $this->selectedMembers[$memberId]['budget'] = is_string($adhesionData['budget']) ? str_replace(' ', '', $adhesionData['budget']) : $adhesionData['budget'];
+                $this->selectedMembers[$memberId]['mise'] = is_string($adhesionData['mise']) ? str_replace(' ', '', $adhesionData['mise']) : $adhesionData['mise'];
+            }
+
             $this->validate([
                 'date_adhesion' => 'required|date',
                 'cycle_id' => 'required|exists:cycles,id',
