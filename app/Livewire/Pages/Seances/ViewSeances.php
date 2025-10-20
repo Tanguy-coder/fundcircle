@@ -28,7 +28,7 @@ class ViewSeances extends Component
 
     public function render()
     {
-        $seances = Seance::with(['cycle', 'user'])->paginate(10); // Fetch paginated data
+        $seances = Seance::with(['cycle', 'user'])->withSum('collectes', 'montant')->paginate(10); // Fetch paginated data
         return view('livewire.pages.seances.view-seances', [
             'seances' => $seances,
         ])->layout('layouts.base', ['title' => 'Liste des Séances']);

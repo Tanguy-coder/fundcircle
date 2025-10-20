@@ -26,7 +26,7 @@ class ModelObserver
 
     public function created(Model $model)
     {
-        $this->logAction('MODEL_CREATED', $model, $model->toArray());
+        $this->logAction('MODEL-' . strtoupper(class_basename($model)) . '_CREATED', $model, $model->toArray());
     }
 
     public function updated(Model $model)
@@ -35,11 +35,11 @@ class ModelObserver
             'before' => $model->getOriginal(),
             'after' => $model->getAttributes(),
         ];
-        $this->logAction('MODEL_UPDATED', $model, $changes);
+        $this->logAction('MODEL-' . strtoupper(class_basename($model)) . '_UPDATED', $model, $changes);
     }
 
     public function deleted(Model $model)
     {
-        $this->logAction('MODEL_DELETED', $model, $model->toArray());
+        $this->logAction('MODEL_' . strtoupper(class_basename($model)) . '_DELETED', $model, $model->toArray());
     }
 }

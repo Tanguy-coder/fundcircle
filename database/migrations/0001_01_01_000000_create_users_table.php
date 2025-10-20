@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('nom');
             $table->string('prenom');
-            $table->string('username')->unique()->nullable();
+            $table->string('username')->unique();
             $table->string('email')->unique()->nullable();
             $table->string('telephone1')->unique();
             $table->string('telephone2')->nullable();

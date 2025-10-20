@@ -30,7 +30,7 @@ class StoreUserRequest extends FormRequest
             'nom' => ['required', 'string', 'max:255'],
             'prenom' => ['required', 'string', 'max:255'],
             'username' => [
-                'nullable',
+                'required',
                 'string',
                 'max:255',
                 Rule::unique('users')->ignore($userId),

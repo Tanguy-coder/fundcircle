@@ -1,7 +1,7 @@
 <div>
     @include('layouts.partials.contentHeader', ['title' => 'Dashboard'])
     <!-- Main content -->
-    <section class="content">
+    <section class="content annimated ">
         <div class="container-fluid">
             <!-- Statistiques Principales -->
             <div class="row mb-3">
@@ -122,6 +122,7 @@
                                     <i class="fas fa-calendar-times text-danger mr-2"></i>Gestion des Séances
                                 </h5>
                                 @if($seancesToClose->isNotEmpty() || $seancesClosingSoon->isNotEmpty())
+                                @can('UPDATE_SEANCES')
                                 <div>
                                     <div class="custom-control custom-switch d-inline-block mr-3">
                                         <input type="checkbox" class="custom-control-input" id="selectAllSeancesToClose" wire:model.live="selectAllSeancesToClose">
@@ -131,6 +132,7 @@
                                         <i class="fas fa-check mr-1"></i>Fermer les sélections
                                     </button>
                                 </div>
+                                @endcan
                                 @endif
                             </div>
                         </div>
@@ -155,7 +157,9 @@
                                                         <th>Cycle</th>
                                                         <th>Date</th>
                                                         <th class="text-center">Retard</th>
+                                                        @can('UPDATE_SEANCES')
                                                         <th style="width: 80px;" class="text-center">Action</th>
+                                                        @endcan
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -175,11 +179,13 @@
                                                                     {{ (int)\Carbon\Carbon::parse($seance->date)->diffInDays(now()) }} j
                                                                 </span>
                                                             </td>
+                                                            @can('UPDATE_SEANCES')
                                                             <td class="text-center">
                                                                 <button wire:click="closeSeance({{ $seance->id }})" wire:confirm="Confirmer ?" class="btn btn-sm btn-outline-danger" title="Fermer la séance">
                                                                     <i class="fas fa-times"></i>
                                                                 </button>
                                                             </td>
+                                                            @endcan
                                                         </tr>
                                                     @endforeach
                                                 </tbody>
@@ -202,7 +208,9 @@
                                                         <th>Cycle</th>
                                                         <th>Date</th>
                                                         <th class="text-center">Reste</th>
+                                                        @can('UPDATE_SEANCES')
                                                         <th style="width: 80px;" class="text-center">Action</th>
+                                                        @endcan
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -222,11 +230,13 @@
                                                                     {{ (int)\Carbon\Carbon::parse($seance->date)->diffInDays(now()) }} j
                                                                 </span>
                                                             </td>
+                                                            @can('UPDATE_SEANCES')
                                                             <td class="text-center">
                                                                 <button wire:click="closeSeance({{ $seance->id }})" wire:confirm="Confirmer ?" class="btn btn-sm btn-outline-warning" title="Fermer la séance">
                                                                     <i class="fas fa-times"></i>
                                                                 </button>
                                                             </td>
+                                                            @endcan
                                                         </tr>
                                                     @endforeach
                                                 </tbody>
@@ -249,6 +259,7 @@
                                     <i class="fas fa-sync-alt text-danger mr-2"></i>Gestion des Cycles
                                 </h5>
                                 @if($cyclesToClose->isNotEmpty() || $cyclesClosingSoon->isNotEmpty())
+                                @can('UPDATE_CYCLES')
                                 <div>
                                     <div class="custom-control custom-switch d-inline-block mr-3">
                                         <input type="checkbox" class="custom-control-input" id="selectAllCyclesToClose" wire:model.live="selectAllCyclesToClose">
@@ -258,6 +269,7 @@
                                         <i class="fas fa-check mr-1"></i>Fermer les sélections
                                     </button>
                                 </div>
+                                @endcan
                                 @endif
                             </div>
                         </div>
@@ -282,7 +294,9 @@
                                                         <th>Libellé</th>
                                                         <th>Date Fin</th>
                                                         <th class="text-center">Retard</th>
+                                                        @can('UPDATE_CYCLES')
                                                         <th style="width: 80px;" class="text-center">Action</th>
+                                                        @endcan
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -302,11 +316,13 @@
                                                                     {{ (int)\Carbon\Carbon::parse($cycle->date_fin)->diffInDays(now()) }} j
                                                                 </span>
                                                             </td>
+                                                            @can('UPDATE_CYCLES')
                                                             <td class="text-center">
                                                                 <button wire:click="closeCycle({{ $cycle->id }})" wire:confirm="Confirmer ?" class="btn btn-sm btn-outline-danger" title="Fermer le cycle">
                                                                     <i class="fas fa-times"></i>
                                                                 </button>
                                                             </td>
+                                                            @endcan
                                                         </tr>
                                                     @endforeach
                                                 </tbody>
@@ -329,7 +345,9 @@
                                                         <th>Libellé</th>
                                                         <th>Date Fin</th>
                                                         <th class="text-center">Reste</th>
+                                                        @can('UPDATE_CYCLES')
                                                         <th style="width: 80px;" class="text-center">Action</th>
+                                                        @endcan
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -349,11 +367,13 @@
                                                                     {{ (int)\Carbon\Carbon::parse($cycle->date_fin)->diffInDays(now()) }} j
                                                                 </span>
                                                             </td>
+                                                            @can('UPDATE_CYCLES')
                                                             <td class="text-center">
                                                                 <button wire:click="closeCycle({{ $cycle->id }})" wire:confirm="Confirmer ?" class="btn btn-sm btn-outline-warning" title="Fermer le cycle">
                                                                     <i class="fas fa-times"></i>
                                                                 </button>
                                                             </td>
+                                                            @endcan
                                                         </tr>
                                                     @endforeach
                                                 </tbody>
@@ -428,8 +448,12 @@
                                     <span class="badge badge-primary"><i class="fas fa-circle" style="font-size: 0.5rem;"></i></span>
                                 </div>
                                 <div class="flex-grow-1">
-                                    <h6 class="mb-1 font-weight-600">{{ $activity->action }}</h6>
-                                    <small class="text-muted d-block">{{ $activity->username }} - {{ $activity->description }}</small>
+                                    <h6 class="mb-1 font-weight-600">{{ $activity->action }} par {{ $activity->username }}</h6>
+                                    <small class="text-muted d-block">
+                                        {{ \Illuminate\Support\Str::limit(strip_tags($activity->description), 120) }}
+                                        <a href="{{ route('action-logs')}}" wire:navigate>Lire plus</a>
+                                    </small>
+
                                     <small class="text-muted d-block mt-1"><i class="far fa-clock mr-1"></i>{{ $activity->created_at->diffForHumans() }}</small>
                                 </div>
                             </div>
@@ -455,76 +479,128 @@
         </div>
     </section>
 
-    @push('scripts')
-    <script>
-        $(function() {
-            // Pie Chart - Membres par Type
-            var pieCtx = document.getElementById('membresByTypeChart').getContext('2d');
-            new Chart(pieCtx, {
-                type: 'doughnut',
-                data: {
-                    labels: {!! json_encode($membresByType->pluck('libelle')) !!},
-                    datasets: [{
-                        data: {!! json_encode($membresByType->pluck('total')) !!},
-                        backgroundColor: ['#007bff', '#28a745', '#ffc107', '#dc3545', '#17a2b8', '#6c757d'],
-                        borderColor: '#fff',
-                        borderWidth: 2
-                    }]
-                },
-                options: {
-                    maintainAspectRatio: false,
-                    responsive: true,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: { padding: 15, font: { size: 12 } }
-                        }
-                    }
+        @push('scripts')
+        <script>
+            console.log('Dashboard script loaded.');
+    
+            function initDashboardCharts() {
+                console.log('initDashboardCharts called.');
+    
+                // Destroy existing charts if they exist to prevent memory leaks
+                if (window.membresByTypeChart instanceof Chart) {
+                    console.log('Destroying old membresByTypeChart.');
+                    window.membresByTypeChart.destroy();
                 }
-            });
-
-            // Bar Chart - Collections
-            var collectionsCtx = document.getElementById('collectionsByTypeChart').getContext('2d');
-            new Chart(collectionsCtx, {
-                type: 'bar',
-                data: {
-                    labels: {!! json_encode($chartLabels) !!},
-                    datasets: {!! json_encode($collectionsByType['datasets']) !!}
-                },
-                options: {
-                    maintainAspectRatio: false,
-                    responsive: true,
-                    plugins: {
-                        legend: { display: true, position: 'top' }
-                    },
-                    scales: {
-                        x: { stacked: true },
-                        y: { stacked: true }
-                    }
+                if (window.collectionsByTypeChart instanceof Chart) {
+                    console.log('Destroying old collectionsByTypeChart.');
+                    window.collectionsByTypeChart.destroy();
                 }
-            });
-
-            // Bar Chart - Restitutions
-            var restitutionsCtx = document.getElementById('restitutionsByTypeChart').getContext('2d');
-            new Chart(restitutionsCtx, {
-                type: 'bar',
-                data: {
-                    labels: {!! json_encode($chartLabels) !!},
-                    datasets: {!! json_encode($restitutionsByType['datasets']) !!}
-                },
-                options: {
-                    maintainAspectRatio: false,
-                    responsive: true,
-                    plugins: {
-                        legend: { display: true, position: 'top' }
-                    },
-                    scales: {
-                        x: { stacked: true },
-                        y: { stacked: true }
-                    }
+                if (window.restitutionsByTypeChart instanceof Chart) {
+                    console.log('Destroying old restitutionsByTypeChart.');
+                    window.restitutionsByTypeChart.destroy();
                 }
+    
+                try {
+                    // Pie Chart - Membres par Type
+                    var pieCtx = document.getElementById('membresByTypeChart');
+                    if (pieCtx) {
+                        console.log('membresByTypeChart canvas found.');
+                        pieCtx = pieCtx.getContext('2d');
+                        window.membresByTypeChart = new Chart(pieCtx, {
+                            type: 'doughnut',
+                            data: {
+                                labels: {!! json_encode($membresByType->pluck('libelle')) !!},
+                                datasets: [{
+                                    data: {!! json_encode($membresByType->pluck('total')) !!},
+                                    backgroundColor: ['#007bff', '#28a745', '#ffc107', '#dc3545', '#17a2b8', '#6c757d'],
+                                    borderColor: '#fff',
+                                    borderWidth: 2
+                                }]
+                            },
+                            options: {
+                                maintainAspectRatio: false,
+                                responsive: true,
+                                plugins: {
+                                    legend: {
+                                        position: 'bottom',
+                                        labels: { padding: 15, font: { size: 12 } }
+                                    }
+                                }
+                            }
+                        });
+                        console.log('membresByTypeChart created.');
+                    } else {
+                        console.error('membresByTypeChart canvas not found.');
+                    }
+    
+                    // Bar Chart - Collections
+                    var collectionsCtx = document.getElementById('collectionsByTypeChart');
+                    if (collectionsCtx) {
+                        console.log('collectionsByTypeChart canvas found.');
+                        collectionsCtx = collectionsCtx.getContext('2d');
+                        window.collectionsByTypeChart = new Chart(collectionsCtx, {
+                            type: 'bar',
+                            data: {
+                                labels: {!! json_encode($chartLabels) !!},
+                                datasets: {!! json_encode($collectionsByType['datasets']) !!}
+                            },
+                            options: {
+                                maintainAspectRatio: false,
+                                responsive: true,
+                                plugins: {
+                                    legend: { display: true, position: 'top' }
+                                },
+                                scales: {
+                                    x: { stacked: true },
+                                    y: { stacked: true }
+                                }
+                            }
+                        });
+                        console.log('collectionsByTypeChart created.');
+                    } else {
+                        console.error('collectionsByTypeChart canvas not found.');
+                    }
+    
+                    // Bar Chart - Restitutions
+                    var restitutionsCtx = document.getElementById('restitutionsByTypeChart');
+                    if (restitutionsCtx) {
+                        console.log('restitutionsByTypeChart canvas found.');
+                        restitutionsCtx = restitutionsCtx.getContext('2d');
+                        window.restitutionsByTypeChart = new Chart(restitutionsCtx, {
+                            type: 'bar',
+                            data: {
+                                labels: {!! json_encode($chartLabels) !!},
+                                datasets: {!! json_encode($restitutionsByType['datasets']) !!}
+                            },
+                            options: {
+                                maintainAspectRatio: false,
+                                responsive: true,
+                                plugins: {
+                                    legend: { display: true, position: 'top' }
+                                },
+                                scales: {
+                                    x: { stacked: true },
+                                    y: { stacked: true }
+                                }
+                            }
+                        });
+                        console.log('restitutionsByTypeChart created.');
+                    } else {
+                        console.error('restitutionsByTypeChart canvas not found.');
+                    }
+                } catch (e) {
+                    console.error('Error creating charts:', e);
+                }
+            }
+    
+            document.addEventListener('livewire:navigated', () => {
+                console.log('livewire:navigated event fired.');
+                initDashboardCharts();
             });
-        });
-    </script>
-    @endpush
-</div>
+    
+            Livewire.hook('morph.updated', ({ el, component }) => {
+                console.log('Livewire morph.updated hook fired.');
+                initDashboardCharts();
+            });
+        </script>
+        @endpush</div>

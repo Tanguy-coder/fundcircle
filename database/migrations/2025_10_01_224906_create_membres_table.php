@@ -16,14 +16,14 @@ return new class extends Migration
             $table->string('matricule')->unique();
             $table->string('nom');
             $table->string('prenom');
-            $table->date('date_naissance');
+            $table->date('date_naissance')->nullable();
             $table->string('sexe');
-            $table->string('beneficiaire');
+            $table->string('beneficiaire')->nullable();
             $table->foreignId('tuteur')->constrained('membres')->cascadeOnDelete()->nullable();
             $table->string('cni')->nullable();
             $table->string('address')->nullable();
             $table->string('email')->unique()->nullable();
-            $table->string('telephone1')->unique();
+            $table->string('telephone1')->nullable();
             $table->string('telephone2')->nullable()->nullable();
             $table->date('date_inscription');
             $table->boolean('is_active')->default(true);

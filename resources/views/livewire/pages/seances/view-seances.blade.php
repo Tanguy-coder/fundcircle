@@ -24,6 +24,7 @@
                                             <th>Cycle</th>
                                             <th class="text-center">Date</th>
                                             <th class="text-center">Statut</th>
+                                            <th class="text-center">Montant Collecté</th>
                                             <th class="text-center">Créé par</th>
                                             <th class="text-center">Actions</th>
                                         </tr>
@@ -40,6 +41,7 @@
                                                         <span class="badge badge-danger">Inactif</span>
                                                     @endif
                                                 </td>
+                                                <td class="text-right font-weight-bold">{{ number_format($seance->collectes_sum_montant ?? 0, 0, ',', ' ') }} FCFA</td>
                                                 <td>{{ $seance->user->username }} le {{ $seance->user->created_at->format('d/m/Y') }}</td>
                                                 <td class="text-center">
                                                     @can('UPDATE_SEANCES')
@@ -52,7 +54,7 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="5" class="text-center">Aucune séance trouvée.</td>
+                                                <td colspan="6" class="text-center">Aucune séance trouvée.</td>
                                             </tr>
                                         @endforelse
                                     </tbody>

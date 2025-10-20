@@ -21,7 +21,7 @@ class LogFailedLogin
      */
     public function handle(Failed $event): void
     {
-        $username = $event->credentials['telephone1'] ?? 'N/A';
+        $username = $event->credentials['login'] ?? 'N/A';
         $ip = $this->request->ip();
         $hostname = gethostbyaddr($ip);
 

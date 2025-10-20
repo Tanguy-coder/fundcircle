@@ -31,7 +31,7 @@
                                 </div>
 
                                 <div class="form-group">
-                                    <label for="date_naissance">Date de Naissance <span class="text-danger">*</span></label>
+                                    <label for="date_naissance">Date de Naissance</label>
                                     <input type="date" class="form-control @error('date_naissance') is-invalid @enderror" id="date_naissance" wire:model.defer="date_naissance">
                                     @error('date_naissance') <span class="text-danger">{{ $message }}</span> @enderror
                                 </div>
@@ -47,7 +47,7 @@
                                 </div>
 
                                 <div class="form-group">
-                                    <label for="beneficiaire">Bénéficiaire <span class="text-danger">*</span></label>
+                                    <label for="beneficiaire">Bénéficiaire</label>
                                     <input type="text" class="form-control @error('beneficiaire') is-invalid @enderror" id="beneficiaire" placeholder="Entrez le bénéficiaire" wire:model.defer="beneficiaire">
                                     @error('beneficiaire') <span class="text-danger">{{ $message }}</span> @enderror
                                 </div>
@@ -84,7 +84,7 @@
                                 </div>
 
                                 <div class="form-group">
-                                    <label for="telephone1">Téléphone 1 <span class="text-danger">*</span></label>
+                                    <label for="telephone1">Téléphone 1</label>
                                     <input type="text" class="form-control @error('telephone1') is-invalid @enderror" id="telephone1" placeholder="Entrez le téléphone principal" wire:model.defer="telephone1">
                                     @error('telephone1') <span class="text-danger">{{ $message }}</span> @enderror
                                 </div>
