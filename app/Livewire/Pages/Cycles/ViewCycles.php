@@ -34,7 +34,7 @@ class ViewCycles extends Component
 
     public function render()
     {
-        $cycles = Cycle::with('user')->paginate(10); // Fetch paginated data
+        $cycles = Cycle::with('user')->get(); // Fetch all data for client-side DataTables pagination
         return view('livewire.pages.cycles.view-cycles', [
             'cycles' => $cycles,
         ])->layout('layouts.base', ['title' => 'Liste des Cycles']);

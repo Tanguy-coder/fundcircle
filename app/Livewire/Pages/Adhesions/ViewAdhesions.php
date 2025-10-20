@@ -28,7 +28,7 @@ class ViewAdhesions extends Component
 
     public function render()
     {
-        $adhesions = Adhesion::with(['membre', 'cycle', 'type'])->paginate(10); // Fetch paginated data
+        $adhesions = Adhesion::with(['membre', 'cycle', 'type'])->get(); // Fetch all data for client-side DataTables pagination
         return view('livewire.pages.adhesions.view-adhesions', [
             'adhesions' => $adhesions,
         ])->layout('layouts.base', ['title' => 'Liste des Adhesions']);

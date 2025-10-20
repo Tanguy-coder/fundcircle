@@ -28,7 +28,7 @@ class ViewRestitutions extends Component
 
     public function render()
     {
-        $restitutions = Restitution::with(['adhesion.membre', 'membre', 'user'])->paginate(10); // Fetch paginated data
+        $restitutions = Restitution::with(['adhesion.membre', 'membre', 'user'])->get(); // Fetch all data for client-side DataTables pagination
         return view('livewire.pages.restitutions.view-restitutions', [
             'restitutions' => $restitutions,
         ])->layout('layouts.base', ['title' => 'Liste des Restitutions']);

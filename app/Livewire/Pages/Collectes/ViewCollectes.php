@@ -34,7 +34,7 @@ class ViewCollectes extends Component
 
     public function render()
     {
-        $collectes = Collecte::with(['adhesion.membre', 'membre', 'collecteur', 'seance', 'user'])->paginate(10); // Fetch paginated data
+        $collectes = Collecte::with(['adhesion.membre', 'membre', 'collecteur', 'seance', 'user'])->get(); // Fetch all data for client-side DataTables pagination
         return view('livewire.pages.collectes.view-collectes', [
             'collectes' => $collectes,
         ])->layout('layouts.base', ['title' => 'Liste des Collectes']);

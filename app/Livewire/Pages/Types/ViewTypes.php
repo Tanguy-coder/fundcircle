@@ -35,7 +35,7 @@ class ViewTypes extends Component
     public function render()
     {
         $this->authorize('viewAny', Type::class);
-        $types = Type::paginate(10);
+        $types = Type::get();
         return view('livewire.pages.types.view-types', [
             'types' => $types,
         ])->layout('layouts.base', ['title' => 'Gestion des Ministères']);

@@ -18,11 +18,23 @@ class CollecteurService
 
     public function createCollecteur(array $data)
     {
+        if (isset($data['nom'])) {
+            $data['nom'] = strtoupper($data['nom']);
+        }
+        if (isset($data['prenom'])) {
+            $data['prenom'] = strtoupper($data['prenom']);
+        }
         return Collecteur::create($data);
     }
 
     public function updateCollecteur(Collecteur $collecteur, array $data)
     {
+        if (isset($data['nom'])) {
+            $data['nom'] = strtoupper($data['nom']);
+        }
+        if (isset($data['prenom'])) {
+            $data['prenom'] = strtoupper($data['prenom']);
+        }
         $collecteur->update($data);
         return $collecteur;
     }

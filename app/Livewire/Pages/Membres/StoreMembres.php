@@ -16,15 +16,15 @@ class StoreMembres extends Component
     public string $matricule = '';
     public string $nom = '';
     public string $prenom = '';
-    public string $date_naissance = '';
+    public ?string $date_naissance = null;
     public string $sexe = '';
-    public string $beneficiaire = '';
+    public ?string $beneficiaire = null;
     public ?string $tuteur = null;
-    public string $cni = '';
-    public string $address = '';
+    public ?string $cni = null;
+    public ?string $address = null;
     public ?string $email = null;
-    public string $telephone1 = '';
-    public string $telephone2 = '';
+    public ?string $telephone1 = null;
+    public ?string $telephone2 = null;
     public string $date_inscription = '';
     public bool $is_active = true;
     public int $user_id;
@@ -89,13 +89,16 @@ class StoreMembres extends Component
             unset($validated['matricule']);
             $membreService->updateMembre($this->membre, $validated);
             session()->flash('alert-success', 'Membre mis à jour avec succès.');
+            return $this->redirectRoute('membres',navigate:true);
         } else {
 
             $membreService->createMembre($validated);
             session()->flash('alert-success', 'Membre créé avec succès.');
+            return $this->redirectRoute('membres.create',navigate:true);
+
         }
 
-        return $this->redirectRoute('membres',navigate:true);
+
     }
 
     public function render()

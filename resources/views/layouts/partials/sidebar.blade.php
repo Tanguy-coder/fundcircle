@@ -43,48 +43,77 @@
         <!-- Sidebar Menu -->
         @php
             $menu = \App\Helpers\MenuHelper::getUserMenus();
+
+            function isMenuItemActive($url) {
+                $trimmedUrl = ltrim($url, '/');
+                if ($trimmedUrl === '') { // Root URL
+                    return request()->is('/');
+                }
+                return request()->is($trimmedUrl . '*');
+            }
         @endphp
 
         <nav class="mt-2">
             <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
                 @foreach ($menu as $item)
                     @php
+                        $hasSubmenu = isset($item['submenu']) && count($item['submenu']) > 0;
+                        $isSingleSubmenu = $hasSubmenu && count($item['submenu']) === 1;
+
                         $isActive = false;
-                        if (isset($item['url']) && request()->is(ltrim($item['url'], '/') . '*')) {
-                            $isActive = true;
-                        }
-                        if (isset($item['submenu'])) {
-                            foreach ($item['submenu'] as $subitem) {
-                                if (request()->is(ltrim($subitem['url'], '/') . '*')) {
-                                    $isActive = true;
-                                    break;
+                        if ($isSingleSubmenu) {
+                            $singleSubitem = $item['submenu'][0];
+                            $isActive = isMenuItemActive($singleSubitem['url']);
+                        } else {
+                            if (isset($item['url'])) {
+                                $isActive = isMenuItemActive($item['url']);
+                            }
+                            if ($hasSubmenu) {
+                                foreach ($item['submenu'] as $subitem) {
+                                    if (isMenuItemActive($subitem['url'])) {
+                                        $isActive = true;
+                                        break;
+                                    }
                                 }
                             }
                         }
                     @endphp
-                    <li class="nav-item {{ isset($item['submenu']) ? 'has-treeview' : '' }} {{ $isActive ? 'menu-open' : '' }}">
-                        <a href="{{ isset($item['url']) ? url($item['url']) : '#' }}" @if(isset($item['url'])) wire:navigate @endif class="nav-link {{ $isActive ? 'active' : '' }}">
-                            <i class="nav-icon {{ $item['icon'] }}"></i>
-                            <p>
-                                {{ $item['text'] }}
-                                @if (isset($item['submenu']))
-                                    <i class="right fas fa-angle-left"></i>
-                                @endif
-                            </p>
-                        </a>
-                        @if (isset($item['submenu']))
-                            <ul class="nav nav-treeview">
-                                @foreach ($item['submenu'] as $subitem)
-                                    <li class="nav-item">
-                                        <a href="{{ url($subitem['url']) }}" wire:navigate class="nav-link {{ request()->is(ltrim($subitem['url'], '/') . '*') ? 'active' : '' }}">
-                                            <i class="nav-icon {{ $subitem['icon'] }}"></i>
-                                            <p>{{ $subitem['text'] }}</p>
-                                        </a>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        @endif
-                    </li>
+
+                    @if ($isSingleSubmenu)
+                        @php
+                            $singleSubitem = $item['submenu'][0];
+                        @endphp
+                        <li class="nav-item">
+                            <a href="{{ url($singleSubitem['url']) }}" wire:navigate class="nav-link {{ $isActive ? 'active' : '' }}">
+                                <i class="nav-icon {{ $item['icon'] }}"></i> {{-- Use parent's icon --}}
+                                <p>{{ $item['text'] }}</p>
+                            </a>
+                        </li>
+                    @else
+                        <li class="nav-item {{ $hasSubmenu ? 'has-treeview' : '' }} {{ $isActive ? 'menu-open' : '' }}">
+                            <a href="{{ isset($item['url']) ? url($item['url']) : '#' }}" @if(isset($item['url'])) wire:navigate @endif class="nav-link {{ $isActive ? 'active' : '' }}">
+                                <i class="nav-icon {{ $item['icon'] }}"></i>
+                                <p>
+                                    {{ $item['text'] }}
+                                    @if ($hasSubmenu)
+                                        <i class="right fas fa-angle-left"></i>
+                                    @endif
+                                </p>
+                            </a>
+                            @if ($hasSubmenu)
+                                <ul class="nav nav-treeview">
+                                    @foreach ($item['submenu'] as $subitem)
+                                        <li class="nav-item">
+                                            <a href="{{ url($subitem['url']) }}" wire:navigate class="nav-link {{ isMenuItemActive($subitem['url']) ? 'active' : '' }}">
+                                                <i class="nav-icon {{ $subitem['icon'] }}"></i>
+                                                <p>{{ $subitem['text'] }}</p>
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endif
+                        </li>
+                    @endif
                 @endforeach
             </ul>
         </nav>

@@ -40,7 +40,7 @@ class ViewCollecteurs extends Component
     public function render()
     {
         $this->authorize('viewAny', Collecteur::class);
-        $collecteurs = Collecteur::with('user')->paginate(10);
+        $collecteurs = Collecteur::with('user')->get();
         return view('livewire.pages.collecteurs.view-collecteurs', [
             'collecteurs' => $collecteurs,
         ])->layout('layouts.base', ['title' => 'Gestion des Collecteurs']);

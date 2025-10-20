@@ -27,7 +27,7 @@ class ViewMembres extends Component
 
     public function render()
     {
-        $membres = Membre::with(['tuteur', 'type'])->paginate(10); // Fetch paginated data
+        $membres = Membre::with(['tuteur', 'type'])->get(); // Fetch all data for client-side DataTables pagination
         return view('livewire.pages.membres.view-membres', [
             'membres' => $membres,
         ])->layout('layouts.base', ['title' => 'Liste des Membres']);

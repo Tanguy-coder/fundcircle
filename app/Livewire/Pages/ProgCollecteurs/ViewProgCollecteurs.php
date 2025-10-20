@@ -28,7 +28,7 @@ class ViewProgCollecteurs extends Component
 
     public function render()
     {
-        $progs = CollecteurProg::with(['collecteur', 'type', 'cycle', 'user'])->paginate(10); // Fetch paginated data
+        $progs = CollecteurProg::with(['collecteur', 'type', 'cycle', 'user'])->get(); // Fetch all data for client-side DataTables pagination
         return view('livewire.pages.prog-collecteurs.view-prog-collecteurs', [
             'progs' => $progs,
         ])->layout('layouts.base', ['title' => 'Liste des Programmations']);

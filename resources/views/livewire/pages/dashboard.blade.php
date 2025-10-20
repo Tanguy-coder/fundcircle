@@ -1,7 +1,8 @@
 <div>
     @include('layouts.partials.contentHeader', ['title' => 'Dashboard'])
     <!-- Main content -->
-    <section class="content annimated ">
+    <section class="content
+    ">
         <div class="container-fluid">
             <!-- Statistiques Principales -->
             <div class="row mb-3">
@@ -482,10 +483,10 @@
         @push('scripts')
         <script>
             console.log('Dashboard script loaded.');
-    
+
             function initDashboardCharts() {
                 console.log('initDashboardCharts called.');
-    
+
                 // Destroy existing charts if they exist to prevent memory leaks
                 if (window.membresByTypeChart instanceof Chart) {
                     console.log('Destroying old membresByTypeChart.');
@@ -499,7 +500,7 @@
                     console.log('Destroying old restitutionsByTypeChart.');
                     window.restitutionsByTypeChart.destroy();
                 }
-    
+
                 try {
                     // Pie Chart - Membres par Type
                     var pieCtx = document.getElementById('membresByTypeChart');
@@ -532,7 +533,7 @@
                     } else {
                         console.error('membresByTypeChart canvas not found.');
                     }
-    
+
                     // Bar Chart - Collections
                     var collectionsCtx = document.getElementById('collectionsByTypeChart');
                     if (collectionsCtx) {
@@ -560,7 +561,7 @@
                     } else {
                         console.error('collectionsByTypeChart canvas not found.');
                     }
-    
+
                     // Bar Chart - Restitutions
                     var restitutionsCtx = document.getElementById('restitutionsByTypeChart');
                     if (restitutionsCtx) {
@@ -592,12 +593,12 @@
                     console.error('Error creating charts:', e);
                 }
             }
-    
+
             document.addEventListener('livewire:navigated', () => {
                 console.log('livewire:navigated event fired.');
                 initDashboardCharts();
             });
-    
+
             Livewire.hook('morph.updated', ({ el, component }) => {
                 console.log('Livewire morph.updated hook fired.');
                 initDashboardCharts();
