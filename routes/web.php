@@ -141,6 +141,10 @@ Route::middleware(['auth'])->group(function () {
 
 require __DIR__.'/auth.php';
 
+// Route pour les informations de la structure
+Route::get('/structure/edit', \App\Livewire\Settings\StructureForm::class)->name('structure.edit');
+
+
 // Development-only setup route (commented out for safety)
 Route::get('/setup-application', function () {
     return App\Helpers\SetupHelper::setupApplication();

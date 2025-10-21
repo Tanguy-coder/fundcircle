@@ -11,7 +11,7 @@
                 <form wire:submit.prevent="save">
                     <div class="card-body">
                         @if (session('alert-danger'))
-                        <div class="alert alert-danger alert-dismissible fade show animated slideInRight text-center" role="alert">
+                        <div class="alert alert-danger alert-dismissible fade show animated slideInRight text-center animate__animated animate__fadeInUp" role="alert">
                             <i class="fas fa-times-circle mr-2"></i> <strong class="text-center">{!! session('alert-danger') !!}</strong>
                             <button type="button" class="close btn-dark" data-dismiss="alert" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
@@ -67,7 +67,7 @@
                             </div>
                             @endif
                             <h5>{{ $collecteInstance ? 'Adhérent concerné' : 'Adhérents à collecter' }}</h5>
-                            @error('amounts') <div class="alert alert-danger">{{ $message }}</div> @enderror
+                            @error('amounts') <div class="alert alert-danger text-center animate__animated animate__fadeInUp">{{ $message }}</div> @enderror
                             <table class="table table-bordered">
                                 <thead>
                                     <tr>

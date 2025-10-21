@@ -146,6 +146,7 @@ function scheduleDataTableInit() {
 // Initialisation au chargement de la page
 document.addEventListener('DOMContentLoaded', function() {
     scheduleDataTableInit();
+    initializeSidebarSearch();
 });
 
 // Configuration des hooks Livewire 3.x
@@ -168,16 +169,37 @@ document.addEventListener('livewire:init', () => {
             destroyDataTable($table);
         }
     });
+
+    // --- Sidebar Search Global Click Handler ---
+    // This delegated handler will catch clicks on search results
+    // and trigger Livewire navigation manually.
+    $(document).on('click', '.sidebar-search-results .list-group-item a', function(e) {
+        e.preventDefault();
+        e.stopPropagation(); // Stop event from bubbling further
+
+        const url = $(this).attr('href');
+
+        // Close the search dropdown
+        const searchWidget = $('[data-widget="sidebar-search"]');
+        if (searchWidget.length) {
+            searchWidget.SidebarSearch('close');
+        }
+
+        // Navigate
+        Livewire.navigate(url);
+    });
 });
 
 // Navigation Livewire 3.x (mode SPA)
 document.addEventListener('livewire:navigated', function() {
     scheduleDataTableInit();
+    initializeSidebarSearch();
 });
 
 // Avant navigation (nettoyage)
 document.addEventListener('livewire:navigating', function() {
     cleanupAllDataTables();
+    cleanupSidebarSearch();
 });
 
 // Événement personnalisé pour réinitialisation manuelle
@@ -189,3 +211,21 @@ document.addEventListener('reinit-datatable', function() {
 });
 
 // --- Fin Integration DataTables + Livewire ---
+
+// Re-initialize AdminLTE SidebarSearch widget
+function initializeSidebarSearch() {
+    const searchWidget = $('[data-widget="sidebar-search"]');
+    // Only initialize if the widget hasn't been initialized yet
+    if (searchWidget.length && !searchWidget.data('lte.sidebar-search')) {
+        searchWidget.SidebarSearch();
+    }
+}
+
+// Cleanup AdminLTE SidebarSearch widget
+function cleanupSidebarSearch() {
+    const searchWidget = $('[data-widget="sidebar-search"]');
+    if (searchWidget.data('lte.sidebar-search')) {
+        searchWidget.SidebarSearch('destroy');
+    }
+}
+

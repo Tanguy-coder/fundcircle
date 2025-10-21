@@ -93,5 +93,8 @@ return [
         // Settings
         ['id' => 63, 'nom' => 'Voir les Paramètres', 'code' => 'VIEW_SETTINGS', 'description' => 'Voir la page des paramètres'],
         ['id' => 64, 'nom' => 'Voir le Tableau de bord', 'code' => 'VIEW_DASHBOARD', 'description' => 'Voir la page du tableau de bord'],
+
+        // Structure
+        ['id' => 65, 'nom' => 'Modifier la Structure', 'code' => 'EDIT_STRUCTURE', 'description' => 'Modifier les informations de la structure'],
     ],
 ];

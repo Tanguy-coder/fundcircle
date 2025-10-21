@@ -170,6 +170,12 @@ return [
                 'allowedTo' => ['VIEW_ROLES'],
             ],
             [
+                'text' => 'Structure',
+                'url'  => '/structure/edit',
+                'icon' => 'fas fa-building',
+                'allowedTo' => ['EDIT_STRUCTURE'],
+            ],
+            [
                 'text' => 'Journal des actions',
                 'url'  => '/action-logs',
                 'icon' => 'fas fa-clipboard-list',

@@ -1,0 +1,103 @@
+<div>
+    @include('layouts.partials.contentHeader', ['title' => 'Consultation des Logs d'Action'])
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-xs rounded-xl border-primary card-primary card-outline">
+                        <div class="card-header">
+                            <h3 class="card-title">Liste des Logs d'Action</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped table-hover table-sm datatable">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center">ID</th>
+                                            <th class="text-center">Nom d'utilisateur</th>
+                                            <th class="text-center">Action</th>
+                                            <th class="text-center">Description</th>
+                                            <th class="text-center">Date</th>
+                                            <th class="text-center">Détails</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @forelse($actionLogs as $log)
+                                            <tr>
+                                                <td>{{ $log->id }}</td>
+                                                <td>{{ $log->username }}</td>
+                                                <td>
+                                                    <span class="badge {{ $log->badge_class }}">{{ $log->action_text }}</span>
+                                                </td>
+                                                <td>
+                                                    {{ Str::limit($log->description, 150) }}
+                                                </td>
+                                                <td>{{ $log->created_at->format('d/m/Y H:i:s') }}</td>
+                                                <td class="text-center">
+                                                    <button type="button" class="btn btn-xs btn-info"
+                                                            data-toggle="modal"
+                                                            data-target="#detailsModal"
+                                                            data-description="{{ e($log->description) }}">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        @empty
+                                            <tr>
+                                                <td colspan="6" class="text-center">Aucun log d'action trouvé.</td>
+                                            </tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Details Modal -->
+    <div class="modal fade" id="detailsModal" tabindex="-1" role="dialog" aria-labelledby="detailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="detailsModalLabel">Détails de la Description</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <pre><code id="modalDescriptionContent" style="white-space: pre-wrap; word-break: break-all;"></code></pre>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+<script>
+    $(function() {
+        $('#detailsModal').on('show.bs.modal', function (event) {
+            var button = $(event.relatedTarget); // Button that triggered the modal
+            var description = button.data('description'); // Extract info from data-* attributes
+            var modal = $(this);
+
+            var content = '';
+            try {
+                // Try to parse and pretty-print JSON
+                var jsonObj = JSON.parse(description);
+                content = JSON.stringify(jsonObj, null, 2); // 2 spaces for indentation
+            } catch (e) {
+                // If it's not JSON, just display the raw text
+                content = description;
+            }
+
+            modal.find('#modalDescriptionContent').text(content);
+        });
+    });
+</script>
+@endpush

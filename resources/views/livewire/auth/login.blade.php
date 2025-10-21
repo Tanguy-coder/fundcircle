@@ -50,7 +50,7 @@ new #[Layout('layouts.base')] class extends Component
 };
 ?>
 
-<div class="login-box ">
+<div class="login-box animate__animated hover-animate ">
     <!-- Carte de connexion -->
     <div class="card shadow-lg border-info bounce">
         <!-- En-tête avec gradient -->
@@ -61,7 +61,7 @@ new #[Layout('layouts.base')] class extends Component
         </div>
 
         <!-- Formulaire -->
-        <div class="card-body p-4">
+        <div class="card-body p-4 ">
             <form wire:submit="authenticate">
                 <!-- Champ Login -->
                 <div class="form-group mb-4">

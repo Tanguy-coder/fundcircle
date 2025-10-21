@@ -18,9 +18,9 @@ class ModelObserver
         $username = $user->name ?? $user->email;
 
         ActionLog::create([
-            'username' => Auth::user()->telephone1 ?? Auth::user()->email,
+            'username' => Auth::user()->username ?? Auth::user()->email,
             'action' => $action,
-            'description' => 'Model: ' . get_class($model) . ' | Details: ' . json_encode($details, JSON_PRETTY_PRINT),
+            'description' => json_encode($details, JSON_PRETTY_PRINT),
         ]);
     }
 

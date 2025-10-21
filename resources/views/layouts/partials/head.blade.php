@@ -4,6 +4,7 @@
 
 {{-- Animation --}}
 <link rel="stylesheet" href="{{ asset('assets/dist/css/animate.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/dist/css/animate.min.css') }}">
 <!-- Google Font: Source Sans Pro -->
 <link rel="stylesheet" href="{{ asset('assets/dist/css/googleFont.css') }}">
 <!-- Font Awesome -->
@@ -39,6 +40,7 @@
 <link rel="stylesheet" href="{{ asset('assets/plugins/bootstrap4-duallistbox/bootstrap-duallistbox.min.css') }}">
 <!-- Ionicons -->
 <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
+
 <!-- JQVMap -->
 <link rel="stylesheet" href="{{ asset('assets/plugins/jqvmap/jqvmap.min.css') }}">
 <style>

@@ -11,7 +11,7 @@
                 <form wire:submit.prevent="store">
                     <div class="card-body">
                         @if (session('alert-danger'))
-                        <div class="alert alert-danger alert-dismissible fade show animated slideInRight text-center" role="alert">
+                        <div class="alert alert-danger alert-dismissible fade show animated slideInRight text-center animate__animated animate__fadeInUp" role="alert">
                             <i class="fas fa-times-circle mr-2"></i> <strong class="text-center">{!! session('alert-danger') !!}</strong>
                             <button type="button" class="close btn-dark" data-dismiss="alert" aria-label="Close">
                               <span aria-hidden="true">&times;</span>
