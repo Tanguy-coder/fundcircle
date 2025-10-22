@@ -3,43 +3,49 @@
 namespace App\Services;
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 
-class UserService
+class UserService extends BaseService
 {
+    public function __construct(User $model)
+    {
+        $this->model = $model;
+    }
+
     public function getAllUsers()
     {
-        return User::query()->get();
+        return $this->model->query()->get();
     }
 
     public function getUserById($userId)
     {
-        return User::query()->find($userId);
+        return $this->model->query()->find($userId);
     }
 
-    public function createUser(array $data)
+    public function create(array $data)
     {
         $data['password'] = Hash::make($data['password']);
-        $user = User::create($data);
+        $user = parent::create($data);
         $user->roles()->sync($data['role_ids'] ?? []);
         return $user;
     }
 
-    public function updateUser(User $user, array $data)
+    public function update(Model $user, array $data)
     {
         if (!empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);
         } else {
             unset($data['password']);
         }
-        $user->update($data);
+        $user = parent::update($user, $data);
         $user->roles()->sync($data['role_ids'] ?? []);
         return $user;
     }
 
-    public function deleteUser(User $user)
+    public function delete(Model $user)
     {
-        $user->delete();
+        $user->roles()->detach(); // Detach roles before deleting the user
+        parent::delete($user);
     }
 }

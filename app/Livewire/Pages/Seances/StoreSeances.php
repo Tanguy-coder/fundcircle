@@ -24,7 +24,7 @@ class StoreSeances extends Component
             $this->seance = Seance::findOrFail($id);
             $this->isEditMode = true;
             $this->cycle_id = $this->seance->cycle_id;
-            $this->date = $this->seance->date;
+            $this->date = $this->seance->date->format('Y-m-d');
             $this->is_active = $this->seance->is_active;
         } else {
             $this->date = now()->format('Y-m-d'); // Set default for new seance
@@ -38,11 +38,11 @@ class StoreSeances extends Component
         $validated = $this->validate($request->rules());
 
         if ($this->isEditMode) {
-            $seanceService->updateSeance($this->seance, $validated);
-            session()->flash('alert-success', 'Séance mise à jour avec succès.');
+            $seanceService->update($this->seance, $validated);
+            session()->flash('alert-success','Séance mise à jour avec succès.');
         } else {
-            $seanceService->createSeance($validated);
-            session()->flash('alert-success', 'Séance créée avec succès.');
+            $seanceService->create($validated);
+            session()->flash('alert-success','Séance créée avec succès.');
         }
 
         return $this->redirectRoute('seances', navigate: true);

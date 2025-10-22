@@ -3,19 +3,25 @@
 namespace App\Services;
 
 use App\Models\Adhesion;
+use Illuminate\Database\Eloquent\Model;
 
-class AdhesionService
+class AdhesionService extends BaseService
 {
+    public function __construct(Adhesion $model)
+    {
+        $this->model = $model;
+    }
+
     public function getAll()
     {
-        return Adhesion::with(['membre', 'cycle', 'type', 'user'])
+        return $this->model->with(['membre', 'cycle', 'type', 'user'])
             ->withSum('collectes', 'montant')
             ->get();
     }
 
     public function getActiveAdhesionsForCycleAndType(int $cycleId, int $typeId)
     {
-        return Adhesion::with(['membre', 'cycle', 'type'])
+        return $this->model->with(['membre', 'cycle', 'type'])
             ->where('cycle_id', $cycleId)
             ->where('type_id', $typeId)
             ->where('is_active', true)
@@ -25,17 +31,18 @@ class AdhesionService
 
     public function create(array $data)
     {
-        return Adhesion::create($data);
+        
+        return $this->model->create($data);
     }
 
-    public function update(Adhesion $adhesion, array $data)
+    public function update(Model $model, array $data)
     {
-        $adhesion->update($data);
-        return $adhesion;
+        $model->update($data);
+        return $model;
     }
 
-    public function delete(Adhesion $adhesion)
+    public function delete(Model $model)
     {
-        $adhesion->delete();
+        $model->delete();
     }
 }

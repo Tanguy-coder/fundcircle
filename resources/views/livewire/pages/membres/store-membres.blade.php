@@ -43,8 +43,8 @@
                                         <option value="M">Masculin</option>
                                         <option value="F">Féminin</option>
                                     </select>
-                                    @error('sexe') <span class="text-danger">{{ $message }}</span> @enderror
                                 </div>
+                                @error('sexe') <span class="text-danger">{{ $message }}</span> @enderror
 
                                 <div class="form-group">
                                     <label for="beneficiaire">Bénéficiaire</label>
@@ -109,8 +109,9 @@
                                             <option value="{{ $type->id }}">{{ $type->libelle }}</option>
                                         @endforeach
                                     </select>
-                                    @error('type_id') <span class="text-danger">{{ $message }}</span> @enderror
+
                                 </div>
+                                @error('type_id') <span class="text-danger">{{ $message }}</span> @enderror
 
                                 <div class="form-group">
                                     <div class="custom-control custom-switch">

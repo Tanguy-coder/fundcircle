@@ -8,6 +8,10 @@ class Adhesion extends Model
 {
     protected $fillable = ['membre_id', 'type_id', 'cycle_id', 'budjet', 'mise', 'date_adhesion', 'objectif', 'observaion', 'is_active', 'date_suspension', 'motif_suspension', 'totale_cotise', 'user_id'];
 
+    protected $casts = [
+        'date_adhesion' => 'date',
+    ];
+
     public function membre()
     {
         return $this->belongsTo(Membre::class);

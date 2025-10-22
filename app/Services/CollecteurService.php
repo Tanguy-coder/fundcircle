@@ -3,44 +3,47 @@
 namespace App\Services;
 
 use App\Models\Collecteur;
+use Illuminate\Database\Eloquent\Model;
 
-class CollecteurService
+class CollecteurService extends BaseService
 {
+    public function __construct(Collecteur $model)
+    {
+        $this->model = $model;
+    }
+
     public function getAllCollecteurs()
     {
-        return Collecteur::with('user')->get();
+        return $this->model->with('user')->get();
     }
 
     public function getCollecteurById($collecteurId)
     {
-        return Collecteur::with('user')->find($collecteurId);
+        return $this->model->with('user')->find($collecteurId);
     }
 
-    public function createCollecteur(array $data)
+    private function prepareData(array $data): array
     {
-        if (isset($data['nom'])) {
-            $data['nom'] = strtoupper($data['nom']);
+        // Convert specific fields to uppercase
+        $uppercaseFields = ['nom', 'prenom'];
+        foreach ($uppercaseFields as $field) {
+            if (isset($data[$field])) {
+                $data[$field] = strtoupper($data[$field]);
+            }
         }
-        if (isset($data['prenom'])) {
-            $data['prenom'] = strtoupper($data['prenom']);
-        }
-        return Collecteur::create($data);
+
+        return $data;
     }
 
-    public function updateCollecteur(Collecteur $collecteur, array $data)
+    public function create(array $data)
     {
-        if (isset($data['nom'])) {
-            $data['nom'] = strtoupper($data['nom']);
-        }
-        if (isset($data['prenom'])) {
-            $data['prenom'] = strtoupper($data['prenom']);
-        }
-        $collecteur->update($data);
-        return $collecteur;
+        $data = $this->prepareData($data);
+        return parent::create($data);
     }
 
-    public function deleteCollecteur(Collecteur $collecteur)
+    public function update(Model $collecteur, array $data)
     {
-        $collecteur->delete();
+        $data = $this->prepareData($data);
+        return parent::update($collecteur, $data);
     }
 }

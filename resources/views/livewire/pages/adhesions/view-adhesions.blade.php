@@ -24,7 +24,12 @@
                                             <th>Membre</th>
                                             <th>Cycle</th>
                                             <th>Ministère</th>
+                                            <th>Budget</th>
+                                            <th>Mise</th>
+                                            <th>Objectif</th>
                                             <th class="text-right">Montant Cotisé</th>
+                                            <th class="text-right">Cumul Retraits</th>
+                                            <th class="text-right">Reste</th>
                                             <th class="text-center">Date Adhésion</th>
                                             <th class="text-center">Statut</th>
                                             <th class="text-center">Actions</th>
@@ -36,7 +41,12 @@
                                                 <td>{{ $adhesion->membre->nom }} {{ $adhesion->membre->prenom }}</td>
                                                 <td>{{ $adhesion->cycle->libelle }}</td>
                                                 <td>{{ $adhesion->type->libelle }}</td>
+                                                <td>{{ number_format($adhesion->budjet ?? 0, 0, ',', ' ') }}</td>
+                                                <td>{{ number_format($adhesion->mise ?? 0, 0, ',', ' ') }}</td>
+                                                <td>{{ $adhesion->objectif }}</td>
                                                 <td class="text-right">{{ number_format($adhesion->collectes_sum_montant ?? 0, 0, ',', ' ') }}</td>
+                                                <td class="text-right">{{ number_format($adhesion->restitutions_sum_montant ?? 0, 0, ',', ' ') }}</td>
+                                                <td class="text-right">{{ number_format(($adhesion->collectes_sum_montant ?? 0) - ($adhesion->restitutions_sum_montant ?? 0), 0, ',', ' ') }}</td>
                                                 <td class="text-center">{{ \Carbon\Carbon::parse($adhesion->date_adhesion)->format('d/m/Y') }}</td>
                                                 <td class="text-center">
                                                     @if($adhesion->is_active)
@@ -50,17 +60,22 @@
                                                         <a href="{{ route('adhesions.edit', ['id' => $adhesion->id]) }}" class="btn btn-warning btn-sm" wire:navigate><i class="fas fa-edit"></i></a>
                                                     @endcan
                                                     @can('DELETE_ADHESIONS')
-                                                        <button class="btn btn-danger btn-sm" wire:click="delete({{ $adhesion->id }})" wire:confirm="Êtes-vous sûr de vouloir supprimer cette adhésion?"><i class="fas fa-trash"></i></button>
+                                                        <button class="btn btn-danger btn-sm" wire:click="confirmDelete({{ $adhesion->id }})"><i class="fas fa-trash"></i></button>
                                                     @endcan
                                                 </td>
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="7" class="text-center">Aucune adhésion trouvée.</td>
+                                                <td colspan="9" class="text-center">Aucune adhésion trouvée.</td>
                                             </tr>
                                         @endforelse
                                     </tbody>
                                 </table>
                             </div>
+                            @include('layouts.partials.confirmation-modal', [
+                                'title' => 'Suppression d’une Adhésion',
+                                'message' => $confirmMessage,
+                                'confirmAction' => 'deleteConfirmed'
+                            ])
                         </div>
                     </div>

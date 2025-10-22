@@ -39,7 +39,7 @@
                                   </a>
                                   @endcan
                                   @can('DELETE_ROLES')
-                                  <button wire:click="deleteRole({{ $role->id }})" wire:confirm="Êtes-vous sûr de vouloir supprimer ce rôle ?" class="btn btn-danger btn-sm">
+                                  <button wire:click="confirmDelete({{ $role->id }})" class="btn btn-danger btn-sm">
                                       <i class="fas fa-trash"></i> Supprimer
                                   </button>
                                   @endcan
@@ -54,6 +54,11 @@
                             {{-- Removed tfoot as it's not needed for dynamic data --}}
                           </table>
                     </div>
+                    @include('layouts.partials.confirmation-modal', [
+                        'title' => 'Suppression d’un Rôle',
+                        'message' => $confirmMessage,
+                        'confirmAction' => 'deleteConfirmed'
+                    ])
                 </div>
             </div>
         </div>

@@ -3,32 +3,22 @@
 namespace App\Services;
 
 use App\Models\Cycle;
+use Illuminate\Database\Eloquent\Model;
 
-class CycleService
+class CycleService extends BaseService
 {
+    public function __construct(Cycle $model)
+    {
+        $this->model = $model;
+    }
+
     public function getAllCycles()
     {
-        return Cycle::with('user')->get();
+        return $this->model->with('user')->get();
     }
 
     public function getCycleById($cycleId)
     {
-        return Cycle::with('user')->find($cycleId);
-    }
-
-    public function createCycle(array $data)
-    {
-        return Cycle::create($data);
-    }
-
-    public function updateCycle(Cycle $cycle, array $data)
-    {
-        $cycle->update($data);
-        return $cycle;
-    }
-
-    public function deleteCycle(Cycle $cycle)
-    {
-        $cycle->delete();
+        return $this->model->with('user')->find($cycleId);
     }
 }

@@ -6,7 +6,6 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreAdhesionRequest extends FormRequest
 {
-    public $adhesionIdToIgnore = null;
 
     public function authorize(): bool
     {

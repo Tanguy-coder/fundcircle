@@ -48,7 +48,7 @@
                                                         <a href="{{ route('seances.edit', ['id' => $seance->id]) }}" class="btn btn-warning btn-sm" wire:navigate><i class="fas fa-edit"></i></a>
                                                     @endcan
                                                     @can('DELETE_SEANCES')
-                                                        <button class="btn btn-danger btn-sm" wire:click="delete({{ $seance->id }})" wire:confirm="Êtes-vous sûr de vouloir supprimer cette séance?"><i class="fas fa-trash"></i></button>
+                                                        <button class="btn btn-danger btn-sm" wire:click="confirmDelete({{ $seance->id }})"><i class="fas fa-trash"></i></button>
                                                     @endcan
                                                 </td>
                                             </tr>
@@ -60,5 +60,10 @@
                                     </tbody>
                                 </table>
                             </div>
+                            @include('layouts.partials.confirmation-modal', [
+                                'title' => 'Suppression d’une Séance',
+                                'message' => $confirmMessage,
+                                'confirmAction' => 'deleteConfirmed'
+                            ])
                         </div>
                     </div>

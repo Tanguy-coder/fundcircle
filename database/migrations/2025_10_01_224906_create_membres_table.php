@@ -19,7 +19,7 @@ return new class extends Migration
             $table->date('date_naissance')->nullable();
             $table->string('sexe');
             $table->string('beneficiaire')->nullable();
-            $table->foreignId('tuteur')->constrained('membres')->cascadeOnDelete()->nullable();
+            $table->string('tuteur')->nullable();
             $table->string('cni')->nullable();
             $table->string('address')->nullable();
             $table->string('email')->unique()->nullable();

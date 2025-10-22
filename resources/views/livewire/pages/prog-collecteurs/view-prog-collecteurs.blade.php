@@ -40,7 +40,7 @@
                                                         <a href="{{ route('prog-collecteurs.edit', ['id' => $prog->id]) }}" class="btn btn-warning btn-sm" wire:navigate><i class="fas fa-edit"></i></a>
                                                     @endcan
                                                     @can('DELETE_COLLECTEUR_PROGS')
-                                                        <button class="btn btn-danger btn-sm" wire:click="delete({{ $prog->id }})" wire:confirm="Êtes-vous sûr de vouloir supprimer cette programmation?"><i class="fas fa-trash"></i></button>
+                                                        <button class="btn btn-danger btn-sm" wire:click="confirmDelete({{ $prog->id }})"><i class="fas fa-trash"></i></button>
                                                     @endcan
                                                 </td>
                                             </tr>
@@ -52,5 +52,9 @@
                                     </tbody>
                                 </table>
                             </div>
+                            @include('layouts.partials.confirmation-modal', [
+                                'title' => 'Suppression d’une Programmation',
+                                'message' => $confirmMessage,
+                                'confirmAction' => 'deleteConfirmed'
+                            ])
                         </div>
-                    </div>

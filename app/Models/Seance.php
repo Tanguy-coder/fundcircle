@@ -8,6 +8,10 @@ class Seance extends Model
 {
     protected $fillable = ['user_id', 'cycle_id', 'date', 'is_active'];
 
+    protected $casts = [
+        'date' => 'datetime',
+    ];
+
     public function user()
     {
         return $this->belongsTo(User::class);

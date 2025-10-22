@@ -42,9 +42,12 @@ class StoreAdhesions extends Component
             $this->membre_id = $this->adhesion->membre_id;
             $this->type_id = $this->adhesion->type_id;
             $this->cycle_id = $this->adhesion->cycle_id;
+
+            // NOTE IMPORTANTE : Les montants sont formatés ici pour l'affichage
             $this->budjet = number_format($this->adhesion->budjet, 0, ',', ' ');
             $this->mise = number_format($this->adhesion->mise, 0, ',', ' ');
-            $this->date_adhesion = $this->adhesion->date_adhesion;
+
+            $this->date_adhesion = $this->adhesion->date_adhesion->format('Y-m-d');
             $this->objectif = $this->adhesion->objectif;
             $this->observaion = $this->adhesion->observaion;
             $this->is_active = $this->adhesion->is_active;
@@ -115,7 +118,7 @@ class StoreAdhesions extends Component
                 $this->selectedMembers[$member->id] = [
                     'budget' => 0,
                     'mise' => 0,
-                    'objectif' => 0,
+                    'objectif' => null,
                     'is_active' => true,
                 ];
             }
@@ -127,18 +130,18 @@ class StoreAdhesions extends Component
         if ($this->isMassAdhesionMode) {
             // Un-format amounts for mass adhesion
             foreach ($this->selectedMembers as $memberId => $adhesionData) {
-                $this->selectedMembers[$memberId]['budget'] = is_string($adhesionData['budget']) ? str_replace(' ', '', $adhesionData['budget']) : $adhesionData['budget'];
-                $this->selectedMembers[$memberId]['mise'] = is_string($adhesionData['mise']) ? str_replace(' ', '', $adhesionData['mise']) : $adhesionData['mise'];
+                $this->selectedMembers[$memberId]['budget'] = isset($adhesionData['budget']) && is_string($adhesionData['budget']) ? str_replace(' ', '', $adhesionData['budget']) : (isset($adhesionData['budget']) ? $adhesionData['budget'] : null);
+                $this->selectedMembers[$memberId]['mise'] = isset($adhesionData['mise']) && is_string($adhesionData['mise']) ? str_replace(' ', '', $adhesionData['mise']) : (isset($adhesionData['mise']) ? $adhesionData['mise'] : null);
             }
 
-            $this->validate([
+            $validated = $this->validate([
                 'date_adhesion' => 'required|date',
                 'cycle_id' => 'required|exists:cycles,id',
                 'type_id' => 'required|exists:types,id',
                 'selectedMembers' => 'required|array|min:1',
-                'selectedMembers.*.budget' => 'required|numeric|min:0',
-                'selectedMembers.*.mise' => 'required|numeric|min:0',
-                'selectedMembers.*.objectif' => 'required|numeric|min:0',
+                'selectedMembers.*.budget' => 'nullable|numeric|min:0',
+                'selectedMembers.*.mise' => 'nullable|numeric|min:0',
+                'selectedMembers.*.objectif' => 'nullable|string|max:255',
                 'selectedMembers.*.is_active' => 'boolean',
             ]);
 
@@ -151,20 +154,18 @@ class StoreAdhesions extends Component
                         'date_adhesion' => $this->date_adhesion,
                         'budjet' => $adhesionData['budget'],
                         'mise' => $adhesionData['mise'],
-                        'objectif' => $adhesionData['objectif'],
+                        'objectif' => data_get($adhesionData, 'objectif', null),
                         'is_active' => $adhesionData['is_active'],
                         'user_id' => $this->user_id,
                     ]);
                 }
 
-                session()->flash('alert-success', 'Adhésions de masse enregistrées avec succès.');
+                $this->dispatch('alert', type: 'success', message: 'Adhésions de masse enregistrées avec succès.');
                 return $this->redirectRoute('adhesions', navigate: true);
             } catch (\Exception $e) {
-                session()->flash('alert-danger', "Erreur lors de l'enregistrement des adhésions: " . $e->getMessage());
+                $this->dispatch('alert', type: 'error', message: "Erreur lors de l'enregistrement des adhésions: " . $e->getMessage());
             }
         } else {
-            $request = new StoreAdhesionRequest();
-
             // Retrieve type_id from the selected member before validation
             if ($this->membre_id) {
                 $membre = Membre::find($this->membre_id);
@@ -173,17 +174,21 @@ class StoreAdhesions extends Component
                 }
             }
 
-            $validated = $this->validate($request->rules());
+            $formRequest = new StoreAdhesionRequest();
+            $validated = $this->validate($formRequest->rules());
 
-            if ($this->isEditMode) {
-                $adhesionService->update($this->adhesion, $validated);
-                session()->flash('alert-success', 'Adhesion mise à jour avec succès.');
-            } else {
-                $adhesionService->create($validated);
-                session()->flash('alert-success', 'Adhesion créée avec succès.');
+            try {
+                if ($this->isEditMode) {
+                    $adhesionService->update($this->adhesion, $validated);
+                    $this->dispatch('alert', type: 'success', message: 'Adhesion mise à jour avec succès.');
+                } else {
+                    $adhesionService->create($validated);
+                    $this->dispatch('alert', type: 'success', message: 'Adhesion créée avec succès.');
+                }
+                return $this->redirectRoute('adhesions', navigate: true);
+            } catch (\Exception $e) {
+                $this->dispatch('alert', type: 'error', message: "Erreur lors de l'enregistrement de l\'adhésion: " . $e->getMessage());
             }
-
-            return $this->redirectRoute('adhesions', navigate: true);
         }
     }
 

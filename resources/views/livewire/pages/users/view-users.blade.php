@@ -45,7 +45,7 @@
                                                     <a href="{{ route('users.edit', $user->id) }}" wire:navigate class="btn btn-warning btn-sm"><i class="fas fa-edit"></i></a>
                                                     @endcan
                                                     @can('DELETE_USERS')
-                                                    <button wire:click="deleteUser({{ $user->id }})" wire:confirm="Êtes-vous sûr de vouloir supprimer cet utilisateur ?" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+                                                    <button wire:click="confirmDelete({{ $user->id }})" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
                                                     @endcan
                                                 </td>
                                             </tr>
@@ -57,6 +57,11 @@
                                     </tbody>
                                 </table>
                             </div>
+                            @include('layouts.partials.confirmation-modal', [
+                                'title' => 'Suppression d’un Utilisateur',
+                                'message' => $confirmMessage,
+                                'confirmAction' => 'deleteConfirmed'
+                            ])
                         </div>
                     </div>
                 </div>

@@ -1,3 +1,4 @@
+
 <div>
     @include('layouts.partials.contentHeader', ['title' => $isEditMode ? 'Modifier l\'Adhésion' : ($isMassAdhesionMode ? 'Adhésion de Masse' : 'Ajouter une Adhésion')])
 
@@ -23,7 +24,7 @@
                             <div class="row">
                                 <div class="col-md-4 form-group">
                                     <label for="date_adhesion">Date d'Adhésion <span class="text-danger">*</span></label>
-                                    <input type="date" class="form-control @error('date_adhesion') is-invalid @enderror" id="date_adhesion" wire:model.defer="date_adhesion">
+                                    <input type="date" class="form-control @error('date_adhesion') is-invalid @enderror" id="date_adhesion" wire:model="date_adhesion">
                                     @error('date_adhesion') <span class="text-danger">{{ $message }}</span> @enderror
                                 </div>
                                 <div class="col-md-4 form-group" wire:ignore>
@@ -125,7 +126,7 @@
 
                                     <div class="form-group" wire:ignore>
                                         <label for="cycle_id">Cycle <span class="text-danger">*</span></label>
-                                        <select class="form-control select2bs4 @error('cycle_id') is-invalid @enderror" id="cycle_id">
+                                        <select class="form-control select2bs4 @error('cycle_id') is-invalid @enderror" id="cycle_id" @if($isEditMode) disabled @endif>
                                             <option value="">Choisir un cycle</option>
                                             @foreach($cycles as $cycle)
                                                 <option value="{{ $cycle->id }}" @if($cycle->id == $cycle_id) selected @endif>{{ $cycle->libelle }}</option>
@@ -136,7 +137,7 @@
 
                                     <div class="form-group">
                                         <label for="date_adhesion">Date d'Adhésion <span class="text-danger">*</span></label>
-                                        <input type="date" class="form-control @error('date_adhesion') is-invalid @enderror" id="date_adhesion" wire:model.defer="date_adhesion">
+                                        <input type="date" class="form-control @error('date_adhesion') is-invalid @enderror" id="date_adhesion" wire:model="date_adhesion">
                                         @error('date_adhesion') <span class="text-danger">{{ $message }}</span> @enderror
                                     </div>
                                 </div>
@@ -187,7 +188,7 @@
                     </div>
                     <div class="card-footer text-right">
                         <a href="{{ route('adhesions') }}" wire:navigate class="btn btn-secondary">Annuler</a>
-                        <button type="submit" class="btn btn-primary">{{ $isEditMode ? 'Modifier' : ($isMassAdhesionMode ? 'Enregistrer les Adhésions' : 'Créer') }}</button>
+                        <button type="submit" class="btn btn-primary" {{ (!empty($selectedMembers) || $isEditMode)? '' : 'disabled' }}>{{ $isEditMode ? 'Modifier' : ($isMassAdhesionMode ? 'Enregistrer les Adhésions' : 'Créer') }}</button>
                     </div>
                 </form>
                 @else

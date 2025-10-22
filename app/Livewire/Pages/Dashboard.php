@@ -115,17 +115,17 @@ class Dashboard extends Component
         try {
             $seance = Seance::findOrFail($seanceId);
             $this->seanceService->updateSeance($seance, ['is_active' => false]);
-            session()->flash('alert-success', 'Séance fermée avec succès.');
+            $this->dispatch('alert', type: 'success', message: 'Séance fermée avec succès.');
             $this->loadSeanceNotifications(); // Refresh the list
         } catch (\Exception $e) {
-            session()->flash('alert-danger', "Erreur lors de la fermeture de la séance: " . $e->getMessage());
+            $this->dispatch('alert', type: 'danger', message: "Erreur lors de la fermeture de la séance: " . $e->getMessage());
         }
     }
 
     public function closeSelectedSeances()
     {
         if (empty($this->selectedSeancesToClose)) {
-            session()->flash('alert-danger', "Aucune séance sélectionnée à fermer.");
+            $this->dispatch('alert', type: 'danger', message: "Aucune séance sélectionnée à fermer.");
             return;
         }
 
@@ -134,12 +134,12 @@ class Dashboard extends Component
                 $seance = Seance::findOrFail($seanceId);
                 $this->seanceService->updateSeance($seance, ['is_active' => false]);
             }
-            session()->flash('alert-success', 'Séances sélectionnées fermées avec succès.');
+            $this->dispatch('alert', type: 'success', message: 'Séances sélectionnées fermées avec succès.');
             $this->selectedSeancesToClose = []; // Clear selection
             $this->selectAllSeancesToClose = false;
             $this->loadSeanceNotifications(); // Refresh the list
         } catch (\Exception $e) {
-            session()->flash('alert-danger', "Erreur lors de la fermeture des séances: " . $e->getMessage());
+            $this->dispatch('alert', type: 'danger', message: "Erreur lors de la fermeture des séances: " . $e->getMessage());
         }
     }
 
@@ -161,17 +161,17 @@ class Dashboard extends Component
         try {
             $cycle = Cycle::findOrFail($cycleId);
             $this->cycleService->updateCycle($cycle, ['is_active' => false]);
-            session()->flash('alert-success', 'Cycle fermé avec succès.');
+            $this->dispatch('alert', type: 'success', message: 'Cycle fermé avec succès.');
             $this->loadCycleNotifications(); // Refresh the list
         } catch (\Exception $e) {
-            session()->flash('alert-danger', "Erreur lors de la fermeture du cycle: " . $e->getMessage());
+            $this->dispatch('alert', type: 'danger', message: "Erreur lors de la fermeture du cycle: " . $e->getMessage());
         }
     }
 
     public function closeSelectedCycles()
     {
         if (empty($this->selectedCyclesToClose)) {
-            session()->flash('alert-danger', "Aucun cycle sélectionné à fermer.");
+            $this->dispatch('alert', type: 'danger', message: "Aucun cycle sélectionné à fermer.");
             return;
         }
 
@@ -180,12 +180,12 @@ class Dashboard extends Component
                 $cycle = Cycle::findOrFail($cycleId);
                 $this->cycleService->updateCycle($cycle, ['is_active' => false]);
             }
-            session()->flash('alert-success', 'Cycles sélectionnés fermés avec succès.');
+            $this->dispatch('alert', type: 'success', message: 'Cycles sélectionnés fermés avec succès.');
             $this->selectedCyclesToClose = []; // Clear selection
             $this->selectAllCyclesToClose = false;
             $this->loadCycleNotifications(); // Refresh the list
         } catch (\Exception $e) {
-            session()->flash('alert-danger', "Erreur lors de la fermeture des cycles: " . $e->getMessage());
+            $this->dispatch('alert', type: 'danger', message: "Erreur lors de la fermeture des cycles: " . $e->getMessage());
         }
     }
 

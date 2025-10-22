@@ -9,6 +9,7 @@ use App\Services\CollecteurService;
 use App\Services\UserService;
 use Livewire\Component;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\Log;
 
 class StoreCollecteurs extends Component
 {
@@ -58,50 +59,30 @@ class StoreCollecteurs extends Component
         }
     }
 
-    public function rules()
-    {
-        $request = new StoreCollecteurRequest();
-        $rules = $request->rules($this->collecteurId);
-        return $rules;
-    }
-
     public function store()
     {
-        try {
-            if ($this->isEditMode) {
-                $collecteur = $this->collecteurService->getCollecteurById($this->collecteurId);
-                $this->authorize('update', $collecteur);
-            } else {
-                $this->authorize('create', Collecteur::class);
-            }
+        if ($this->isEditMode) {
+            $collecteur = $this->collecteurService->getCollecteurById($this->collecteurId);
+            $this->authorize('update', $collecteur);
+        } else {
+            $this->authorize('create', Collecteur::class);
+        }
 
-            $this->validate();
-            // Temporarily dump validation errors to debug
-            // dd($this->getErrorBag()->toArray());
+                    $request = new StoreCollecteurRequest();
+                    $request->collecteurId = $this->collecteurId;
 
-            $data = [
-                'nom' => $this->nom,
-                'prenom' => $this->prenom,
-                'email' => $this->email,
-                'telephone1' => $this->telephone1,
-                'telephone2' => $this->telephone2,
-                'is_active' => $this->is_active,
-                'user_id' => $this->user_id,
-            ];
+                    $validated = $this->validate($request->rules($this->collecteurId));
+        $validated['nom'] = strtoupper($validated['nom']);
+        $validated['prenom'] = strtoupper($validated['prenom']);
 
-            if ($this->isEditMode) {
-                $collecteur = $this->collecteurService->getCollecteurById($this->collecteurId);
-                $this->collecteurService->updateCollecteur($collecteur, $data);
-                session()->flash('alert-success', 'Collecteur mis à jour avec succès.');
-            } else {
-                $this->collecteurService->createCollecteur($data);
-                session()->flash('alert-success', 'Collecteur créé avec succès.');
-            }
-        } catch (AuthorizationException $e) {
-            session()->flash('alert-error', 'Vous n\'avez pas la permission d\'effectuer cette action.');
-        } catch (\Exception $e) {
-            Log::error("Error creating/updating collecteur: " . $e->getMessage());
-            session()->flash('alert-error', 'Une erreur est survenue lors de l\'opération. Veuillez consulter les logs.');
+        if ($this->isEditMode) {
+            $collecteur = $this->collecteurService->getCollecteurById($this->collecteurId);
+            $this->collecteurService->update($collecteur, $validated);
+            session()->flash('alert-success','Collecteur mis à jour avec succès.');
+        } else {
+            
+            $this->collecteurService->create($validated);
+            session()->flash('alert-success','Collecteur créé avec succès.');
         }
         return $this->redirectRoute('collecteurs', navigate: true);
     }

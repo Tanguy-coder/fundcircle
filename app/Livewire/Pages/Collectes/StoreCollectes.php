@@ -131,7 +131,7 @@ class StoreCollectes extends Component
                 $this->collectors = $collecteService->getCollectorsForCycleAndType($seance->cycle_id, $this->type_id);
 
                 if ($this->collectors->isEmpty()) {
-                    session()->flash('alert-danger', 'Aucun collecteur programmé pour ce ministère dans ce cycle.');
+                    $this->dispatch('alert', type: 'danger', message: 'Aucun collecteur programmé pour ce ministère dans ce cycle.');
                 }
             }
         }
@@ -151,7 +151,7 @@ class StoreCollectes extends Component
                 $this->adhesions = $adhesions;
 
                 if ($this->adhesions->isEmpty()) {
-                    session()->flash('alert-danger', 'Aucun adhérent à collecter pour ces critères (soit aucun trouvé, soit tous ont déjà cotisé).');
+                    $this->dispatch('alert', type: 'danger', message: 'Aucun adhérent à collecter pour ces critères (soit aucun trouvé, soit tous ont déjà cotisé).');
                 }
             }
         }

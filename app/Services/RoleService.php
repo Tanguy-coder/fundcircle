@@ -4,41 +4,92 @@ namespace App\Services;
 
 use App\Models\Role;
 
-class RoleService
+use Illuminate\Database\Eloquent\Model;
+
+
+
+class RoleService extends BaseService
+
 {
-    public function getAllRoles()
+
+    public function __construct(Role $model)
+
     {
-        return Role::all();
+
+        $this->model = $model;
+
     }
+
+
+
+    public function getAllRoles()
+
+    {
+
+        return $this->model->all();
+
+    }
+
+
 
     public function getRoleById($roleId)
+
     {
-        return Role::with('permissions')->find($roleId);
+
+        return $this->model->with('permissions')->find($roleId);
+
     }
 
-    public function createRole(array $data)
+
+
+    public function create(array $data)
+
     {
-        $role = Role::create([
+
+        $role = parent::create([
+
             'nom' => $data['nom'],
+
             'description' => $data['description'] ?? null,
+
         ]);
+
         $role->permissions()->sync($data['permission_ids'] ?? []);
+
         return $role;
+
     }
 
-    public function updateRole(Role $role, array $data)
+
+
+    public function update(Model $role, array $data)
+
     {
-        $role->update([
+
+        parent::update($role, [
+
             'nom' => $data['nom'],
+
             'description' => $data['description'] ?? null,
+
         ]);
+
         $role->permissions()->sync($data['permission_ids'] ?? []);
+
         return $role;
+
     }
 
-    public function deleteRole(Role $role)
+
+
+    public function delete(Model $role)
+
     {
+
         $role->permissions()->detach(); // Detach permissions before deleting the role
-        $role->delete();
+
+        parent::delete($role);
+
     }
+
 }

@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('types', function (Blueprint $table) {
             $table->id();
             $table->string('libelle')->unique();
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

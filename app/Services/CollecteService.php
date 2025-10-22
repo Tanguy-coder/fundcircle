@@ -10,29 +10,31 @@ use App\Models\CollecteurProg;
 
 use App\Models\Adhesion;
 
+use Illuminate\Database\Eloquent\Model;
+
 use Illuminate\Support\Facades\DB;
 
 
 
-class CollecteService
+class CollecteService extends BaseService
 
 {
 
-    public function getAll()
+    public function __construct(Collecte $model)
 
     {
 
-        return Collecte::with(['adhesion.membre', 'membre', 'collecteur', 'seance', 'user'])->get();
+        $this->model = $model;
 
     }
 
 
 
-    public function create(array $data)
+    public function getAll()
 
     {
 
-        return Collecte::create($data);
+        return $this->model->with(['adhesion.membre', 'membre', 'collecteur', 'seance', 'user'])->get();
 
     }
 
@@ -52,59 +54,35 @@ class CollecteService
 
                 if (is_numeric($montant) && $montant >= 0) {
 
-                                        Collecte::updateOrCreate(
+                    $this->model->updateOrCreate(
 
-                                            [
+                        [
 
-                                                'seance_id'   => $seanceId,
+                            'seance_id'   => $seanceId,
 
-                                                'adhesion_id' => $adhesion->id,
+                            'adhesion_id' => $adhesion->id,
 
-                                            ],
+                        ],
 
-                                            [
+                        [
 
-                                                'membre_id'     => $adhesion->membre_id,
+                            'membre_id'     => $adhesion->membre_id,
 
-                                                'collecteur_id' => $collecteurId,
+                            'collecteur_id' => $collecteurId,
 
-                                                'user_id'       => $userId,
+                            'user_id'       => $userId,
 
-                                                'montant'       => $montant,
+                            'montant'       => $montant,
 
-                                            ]
+                        ]
 
-                                        );
+                    );
 
                 }
 
             }
 
         });
-
-    }
-
-
-
-
-
-    public function update(Collecte $collecte, array $data)
-
-    {
-
-        $collecte->update($data);
-
-        return $collecte;
-
-    }
-
-
-
-    public function delete(Collecte $collecte)
-
-    {
-
-        $collecte->delete();
 
     }
 
@@ -147,11 +125,18 @@ class CollecteService
 
 
         // Exclude members who have already contributed for the given seance
+
         if ($seance_id) {
+
             $query->whereDoesntHave('collectes', function ($q) use ($seance_id) {
+
                 $q->where('seance_id', $seance_id);
+
             });
+
         }
+
+
 
         if (!empty($search)) {
 
@@ -179,10 +164,12 @@ class CollecteService
 
     {
 
-        return Collecte::where('seance_id', $seance_id)
+        return $this->model->where('seance_id', $seance_id)
 
                        ->pluck('montant', 'adhesion_id');
 
     }
 
 }
+
+

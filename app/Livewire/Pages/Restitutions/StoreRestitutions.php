@@ -72,7 +72,7 @@ class StoreRestitutions extends Component
             $this->isEditMode = true;
             $this->adhesion_id = $this->restitution->adhesion_id;
             $this->montant = number_format($this->restitution->montant, 0, ',', ' '); // Format for display
-            $this->date = $this->restitution->date;
+            $this->date = $this->restitution->date->format('Y-m-d'); // Format for display
             $this->details = $this->restitution->details;
             $this->cycle_id = $this->restitution->adhesion->cycle_id;
 
@@ -94,10 +94,11 @@ class StoreRestitutions extends Component
 
         if ($this->isEditMode) {
             $service->update($this->restitution, $validated);
+            // $this->dispatch('alert', type: 'success', message: 'Restitution mise à jour avec succès.');
             session()->flash('alert-success', 'Restitution mise à jour avec succès.');
         } else {
             $service->create($validated);
-            session()->flash('alert-success', 'Restitution créée avec succès.');
+            session()->flash('alert-success','Restitution créée avec succès.');
         }
 
         return $this->redirectRoute('restitutions', navigate: true);

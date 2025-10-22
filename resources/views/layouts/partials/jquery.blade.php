@@ -234,4 +234,52 @@
 
 </script>
 
+<!-- Include Animate.css pour les animations si pas déjà fait -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+<script>
+    window.addEventListener('alert', event => {
+        const { type, message } = event.detail;
+
+        if (window.Swal) {
+            const Toast = Swal.mixin({
+                toast: true,
+                position: 'top-center',           // Centré en haut pour plus de visibilité
+                showConfirmButton: false,
+                timer: 5000,
+                timerProgressBar: true,
+                background: type === 'success' ? '#d1fae5' :
+                            type === 'error'   ? '#fee2e2' :
+                            type === 'warning' ? '#fef3c7' : '#e0f2fe',
+                color: type === 'success' ? '#065f46' :
+                    type === 'error'   ? '#991b1b' :
+                    type === 'warning' ? '#92400e' : '#1e3a8a',
+                customClass: {
+                    popup: 'rounded-2xl shadow-2xl border border-gray-300 p-2',
+                    title: 'text-center font-medium text-lg', // Le titre est maintenant plus grand (text-lg)
+                    icon: 'text-xl',
+                },
+                showClass: {
+                    popup: 'animate__animated animate__fadeInDown animate__faster'
+                },
+                hideClass: {
+                    popup: 'animate__animated animate__fadeOutUp animate__faster'
+                },
+                didOpen: (toast) => {
+                    toast.addEventListener('mouseenter', Swal.stopTimer)
+                    toast.addEventListener('mouseleave', Swal.resumeTimer)
+                }
+            });
+
+            Toast.fire({
+                icon: type,
+                title: message
+            });
+        } else {
+            alert(message);
+        }
+    });
+</script>
+
+
 

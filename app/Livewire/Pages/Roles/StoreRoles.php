@@ -92,11 +92,11 @@ class StoreRoles extends Component
         ];
 
         if ($this->isEditMode) {
-            $this->roleService->updateRole($this->role, $serviceData);
-            session()->flash('alert-success', 'Le rôle ' . $serviceData['nom'] . ' a été mis à jour avec succès');
+            $this->roleService->update($this->role, $serviceData);
+            session()->flash('alert-success','Le rôle ' . $serviceData['nom'] . ' a été mis à jour avec succès');
         } else {
-            $this->roleService->createRole($serviceData);
-            session()->flash('alert-success', 'Le rôle ' . $serviceData['nom'] . ' a été créé avec succès');
+            $this->roleService->create($serviceData);
+            session()->flash('alert-success','Le rôle ' . $serviceData['nom'] . ' a été créé avec succès');
         }
 
         return $this->redirectRoute('roles', navigate: true);

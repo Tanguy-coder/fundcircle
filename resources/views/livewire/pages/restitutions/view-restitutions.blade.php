@@ -21,7 +21,6 @@
                                 <table class="table table-bordered table-striped table-hover table-sm datatable">
                                     <thead>
                                         <tr>
-                                            <th>Adhésion</th>
                                             <th>Membre</th>
                                             <th class="text-center">Montant</th>
                                             <th class="text-center">Date Restitution</th>
@@ -33,26 +32,29 @@
                                         @forelse($restitutions as $restitution)
                                             <tr>
                                                 <td>{{ $restitution->adhesion->membre->nom }} {{ $restitution->adhesion->membre->prenom }}</td>
-                                                <td>{{ $restitution->adhesion->membre->nom }} {{ $restitution->adhesion->membre->prenom }}</td>
                                                 <td class="text-right">{{ number_format($restitution->montant, 0, ',', ' ') }}</td>
-                                                <td class="text-center">{{ \Carbon\Carbon::parse($restitution->date_restitution)->format('d/m/Y') }}</td>
+                                                <td class="text-center">{{ \Carbon\Carbon::parse($restitution->date)->format('d/m/Y') }}</td>
                                                 <td class="text-center">{{ $restitution->user->username ?? 'N/A' }}</td>
                                                 <td class="text-center">
                                                     @can('UPDATE_RESTITUTIONS')
                                                         <a href="{{ route('restitutions.edit', ['id' => $restitution->id]) }}" class="btn btn-warning btn-sm" wire:navigate><i class="fas fa-edit"></i></a>
                                                     @endcan
                                                     @can('DELETE_RESTITUTIONS')
-                                                        <button class="btn btn-danger btn-sm" wire:click="delete({{ $restitution->id }})" wire:confirm="Êtes-vous sûr de vouloir supprimer cette restitution?"><i class="fas fa-trash"></i></button>
+                                                        <button class="btn btn-danger btn-sm" wire:click="confirmDelete({{ $restitution->id }})"><i class="fas fa-trash"></i></button>
                                                     @endcan
                                                 </td>
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="6" class="text-center">Aucune restitution trouvée.</td>
+                                                <td colspan="5" class="text-center">Aucune restitution trouvée.</td>
                                             </tr>
                                         @endforelse
                                     </tbody>
-                                </table>
                             </div>
+                            @include('layouts.partials.confirmation-modal', [
+                                'title' => 'Suppression d’une Restitution',
+                                'message' => '$confirmMessage',
+                                'confirmAction' => 'deleteConfirmed'
+                            ])
                         </div>
                     </div>

@@ -47,7 +47,7 @@
                                                 </a>
                                                 @endcan
                                                 @can('DELETE_TYPES')
-                                                <button wire:click="deleteType({{ $type->id }})" wire:confirm="Êtes-vous sûr de vouloir supprimer ce ministère ?" class="btn btn-danger btn-sm">
+                                                <button wire:click="confirmDelete({{ $type->id }})" class="btn btn-danger btn-sm">
                                                     <i class="fas fa-trash"></i>
                                                 </button>
                                                 @endcan
@@ -61,6 +61,11 @@
                                     </tbody>
                                 </table>
                             </div>
+                            @include('layouts.partials.confirmation-modal', [
+                                'title' => 'Suppression d’un Ministère',
+                                'message' => $confirmMessage,
+                                'confirmAction' => 'deleteConfirmed'
+                            ])
                         </div>
                     </div>
                 </div>

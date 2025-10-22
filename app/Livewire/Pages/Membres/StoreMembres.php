@@ -12,7 +12,6 @@ class StoreMembres extends Component
 {
     public ?Membre $membre = null;
     public bool $isEditMode = false;
-
     public string $matricule = '';
     public string $nom = '';
     public string $prenom = '';
@@ -29,7 +28,6 @@ class StoreMembres extends Component
     public bool $is_active = true;
     public int $user_id;
     public ?int $type_id = null;
-
     public function mount($id = null)
     {
         if ($id) {
@@ -60,7 +58,7 @@ class StoreMembres extends Component
 
     private function generateSequentialMatricule()
     {
-        $lastMembre = Membre::orderBy('id', 'desc')->first();
+        $lastMembre = Membre::orderBy('matricule', 'desc')->first();
         if ($lastMembre && is_numeric($lastMembre->matricule)) {
             $newMatricule = (int)$lastMembre->matricule + 1;
         } else {
@@ -87,12 +85,12 @@ class StoreMembres extends Component
         if ($this->isEditMode) {
             // Remove matricule from validated data if in edit mode
             unset($validated['matricule']);
-            $membreService->updateMembre($this->membre, $validated);
+            $membreService->update($this->membre, $validated);
             session()->flash('alert-success', 'Membre mis à jour avec succès.');
             return $this->redirectRoute('membres',navigate:true);
         } else {
 
-            $membreService->createMembre($validated);
+            $membreService->create($validated);
             session()->flash('alert-success', 'Membre créé avec succès.');
             return $this->redirectRoute('membres.create',navigate:true);
 

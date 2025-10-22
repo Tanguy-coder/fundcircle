@@ -3,78 +3,55 @@
 namespace App\Services;
 
 use App\Models\Membre;
+use Illuminate\Database\Eloquent\Model;
 
-class MembreService
+class MembreService extends BaseService
 {
+    public function __construct(Membre $model)
+    {
+        $this->model = $model;
+    }
+
     public function getAllMembres()
     {
-        return Membre::with('user', 'type')->get();
+        return $this->model->with('user', 'type')->get();
     }
 
     public function getMembreById($membreId)
     {
-        return Membre::with('user', 'type')->find($membreId);
+        return $this->model->with('user', 'type')->find($membreId);
     }
 
-    public function createMembre(array $data)
+    private function prepareData(array $data): array
     {
-        if (isset($data['email']) && $data['email'] === '') {
-            $data['email'] = null;
-        }
-        if (isset($data['date_naissance']) && $data['date_naissance'] === '') {
-            $data['date_naissance'] = null;
-        }
-        if (isset($data['beneficiaire']) && $data['beneficiaire'] === '') {
-            $data['beneficiaire'] = null;
-        }
-        if (isset($data['telephone1']) && $data['telephone1'] === '') {
-            $data['telephone1'] = null;
+        // Set empty strings to null for specific fields
+        $nullableFields = ['email', 'date_naissance', 'beneficiaire', 'telephone1'];
+        foreach ($nullableFields as $field) {
+            if (isset($data[$field]) && $data[$field] === '') {
+                $data[$field] = null;
+            }
         }
 
-        if (isset($data['nom'])) {
-            $data['nom'] = strtoupper($data['nom']);
-        }
-        if (isset($data['prenom'])) {
-            $data['prenom'] = strtoupper($data['prenom']);
-        }
-        if (isset($data['beneficiaire'])) {
-            $data['beneficiaire'] = strtoupper($data['beneficiaire']);
+        // Convert specific fields to uppercase
+        $uppercaseFields = ['nom', 'prenom', 'beneficiaire'];
+        foreach ($uppercaseFields as $field) {
+            if (isset($data[$field])) {
+                $data[$field] = strtoupper($data[$field]);
+            }
         }
 
-        return Membre::create($data);
+        return $data;
     }
 
-    public function updateMembre(Membre $membre, array $data)
+    public function create(array $data)
     {
-        if (isset($data['email']) && $data['email'] === '') {
-            $data['email'] = null;
-        }
-        if (isset($data['date_naissance']) && $data['date_naissance'] === '') {
-            $data['date_naissance'] = null;
-        }
-        if (isset($data['beneficiaire']) && $data['beneficiaire'] === '') {
-            $data['beneficiaire'] = null;
-        }
-        if (isset($data['telephone1']) && $data['telephone1'] === '') {
-            $data['telephone1'] = null;
-        }
-
-        if (isset($data['nom'])) {
-            $data['nom'] = strtoupper($data['nom']);
-        }
-        if (isset($data['prenom'])) {
-            $data['prenom'] = strtoupper($data['prenom']);
-        }
-        if (isset($data['beneficiaire'])) {
-            $data['beneficiaire'] = strtoupper($data['beneficiaire']);
-        }
-
-        $membre->update($data);
-        return $membre;
+        $data = $this->prepareData($data);
+        return parent::create($data);
     }
 
-    public function deleteMembre(Membre $membre)
+    public function update(Model $membre, array $data)
     {
-        $membre->delete();
+        $data = $this->prepareData($data);
+        return parent::update($membre, $data);
     }
 }

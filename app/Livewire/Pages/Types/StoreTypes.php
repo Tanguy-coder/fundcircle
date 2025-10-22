@@ -65,10 +65,10 @@ class StoreTypes extends Component
 
         if ($this->isEditMode) {
             $type = $this->typeService->getTypeById($this->typeId);
-            $this->typeService->updateType($type, $data);
+            $this->typeService->update($type, $data);
             session()->flash('alert-success', 'Ministère mis à jour avec succès.');
         } else {
-            $this->typeService->createType($data);
+            $this->typeService->create($data);
             session()->flash('alert-success', 'Ministère créé avec succès.');
         }
 

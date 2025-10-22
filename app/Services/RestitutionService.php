@@ -3,29 +3,24 @@
 namespace App\Services;
 
 use App\Models\Restitution;
+use Illuminate\Database\Eloquent\Model;
 
-class RestitutionService
+class RestitutionService extends BaseService
 {
+    public function __construct(Restitution $model)
+    {
+        $this->model = $model;
+    }
+
     public function getAll()
     {
-        return Restitution::with(['adhesion.membre', 'user'])->get();
+        return $this->model->with(['adhesion.membre', 'user'])->get();
     }
 
     public function create(array $data)
     {
         $adhesion = \App\Models\Adhesion::find($data['adhesion_id']);
         $data['membre_id'] = $adhesion->membre_id;
-        return Restitution::create($data);
-    }
-
-    public function update(Restitution $restitution, array $data)
-    {
-        $restitution->update($data);
-        return $restitution;
-    }
-
-    public function delete(Restitution $restitution)
-    {
-        $restitution->delete();
+        return parent::create($data);
     }
 }

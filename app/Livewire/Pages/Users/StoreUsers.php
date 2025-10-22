@@ -101,10 +101,10 @@ class StoreUsers extends Component
         }
 
         if ($this->isEditMode) {
-            $this->userService->updateUser($this->user, $serviceData);
+            $this->userService->update($this->user, $serviceData);
             session()->flash('alert-success', 'L\'utilisateur ' . $serviceData['nom'] . ' ' . $serviceData['prenom'] . ' a été mis à jour avec succès');
         } else {
-            $this->userService->createUser($serviceData);
+            $this->userService->create($serviceData);
             session()->flash('alert-success', 'L\'utilisateur ' . $serviceData['nom'] . ' ' . $serviceData['prenom'] . ' a été créé avec succès');
         }
 

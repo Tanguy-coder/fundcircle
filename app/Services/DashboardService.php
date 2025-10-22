@@ -30,7 +30,7 @@ class DashboardService
 
         $latestActivities = ActionLog::latest()->take(5)->get();
 
-        $ongoingCycleIds = Cycle::where('is_active', true)->where('date_debut', '<=', now())->where('date_fin', '>=', now())->pluck('id');
+        $ongoingCycleIds = Cycle::where('is_active', true)->pluck('id');
         $seanceIds = Seance::whereIn('cycle_id', $ongoingCycleIds)->pluck('id');
         $montantCotiseCyclesEnCours = Collecte::whereIn('seance_id', $seanceIds)->sum('montant');
 

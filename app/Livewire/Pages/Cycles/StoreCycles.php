@@ -50,10 +50,10 @@ class StoreCycles extends Component
         $validated = $this->validate($request->rules());
 
         if ($this->isEditMode) {
-            $this->cycleService->updateCycle($this->cycle, $validated);
-            session()->flash('alert-success', 'Cycle mis à jour avec succès.');
+            $this->cycleService->update($this->cycle, $validated);
+            session()->flash('alert-success','Cycle mis à jour avec succès.');
         } else {
-            $this->cycleService->createCycle($validated);
+            $this->cycleService->create($validated);
             session()->flash('alert-success', 'Cycle créé avec succès.');
         }
 

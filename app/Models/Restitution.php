@@ -19,6 +19,10 @@ class Restitution extends Model
         'user_id',
     ];
 
+    protected $casts = [
+        'date' => 'date',
+    ];
+
     public function adhesion(): BelongsTo
     {
         return $this->belongsTo(Adhesion::class);

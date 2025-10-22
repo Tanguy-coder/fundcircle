@@ -59,7 +59,7 @@
                                                 </a>
                                                 @endcan
                                                 @can('DELETE_COLLECTEURS')
-                                                <button wire:click="deleteCollecteur({{ $collecteur->id }})" wire:confirm="Êtes-vous sûr de vouloir supprimer ce collecteur ?" class="btn btn-danger btn-sm">
+                                                <button wire:click="confirmDelete({{ $collecteur->id }})" class="btn btn-danger btn-sm">
                                                     <i class="fas fa-trash"></i>
                                                 </button>
                                                 @endcan
@@ -73,6 +73,11 @@
                                     </tbody>
                                 </table>
                             </div>
+                            @include('layouts.partials.confirmation-modal', [
+                                'title' => 'Suppression d’un Collecteur',
+                                'message' => $confirmMessage,
+                                'confirmAction' => 'deleteConfirmed'
+                            ])
                         </div>
                     </div>
                 </div>

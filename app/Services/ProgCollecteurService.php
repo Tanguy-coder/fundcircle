@@ -3,35 +3,25 @@
 namespace App\Services;
 
 use App\Models\CollecteurProg;
+use Illuminate\Database\Eloquent\Model;
 
-class ProgCollecteurService
+class ProgCollecteurService extends BaseService
 {
+    public function __construct(CollecteurProg $model)
+    {
+        $this->model = $model;
+    }
+
     public function getAll()
     {
-        return CollecteurProg::with(['collecteur', 'type', 'cycle', 'user'])->get();
+        return $this->model->with(['collecteur', 'type', 'cycle', 'user'])->get();
     }
 
     public function getFilteredCollecteurProgs(int $cycleId, int $typeId)
     {
-        return CollecteurProg::with('collecteur')
+        return $this->model->with('collecteur')
             ->where('cycle_id', $cycleId)
             ->where('type_id', $typeId)
             ->get();
-    }
-
-    public function create(array $data)
-    {
-        return CollecteurProg::create($data);
-    }
-
-    public function update(CollecteurProg $prog, array $data)
-    {
-        $prog->update($data);
-        return $prog;
-    }
-
-    public function delete(CollecteurProg $prog)
-    {
-        $prog->delete();
     }
 }

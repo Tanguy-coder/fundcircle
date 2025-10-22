@@ -3,12 +3,18 @@
 namespace App\Services;
 
 use App\Models\Seance;
+use Illuminate\Database\Eloquent\Model;
 
-class SeanceService
+class SeanceService extends BaseService
 {
+    public function __construct(Seance $model)
+    {
+        $this->model = $model;
+    }
+
     public function getActiveSeancesWithActiveCycles()
     {
-        return Seance::with('cycle')
+        return $this->model->with('cycle')
             ->where('is_active', true)
             ->whereHas('cycle', fn($q) => $q->where('is_active', true))
             ->get();
@@ -16,22 +22,6 @@ class SeanceService
 
     public function getAllSeances()
     {
-        return Seance::all();
-    }
-
-    public function createSeance(array $data): Seance
-    {
-        return Seance::create($data);
-    }
-
-    public function updateSeance(Seance $seance, array $data): Seance
-    {
-        $seance->update($data);
-        return $seance;
-    }
-
-    public function deleteSeance(Seance $seance): void
-    {
-        $seance->delete();
+        return $this->model->all();
     }
 }

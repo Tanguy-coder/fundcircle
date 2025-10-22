@@ -7,8 +7,10 @@ use App\Models\Collecteur;
 use App\Models\CollecteurProg;
 use App\Models\Cycle;
 use App\Models\Type;
+use App\Models\Seance;
 use App\Services\ProgCollecteurService;
 use Livewire\Component;
+use Illuminate\Validation\Rule;
 
 class StoreProgCollecteurs extends Component
 {
@@ -28,6 +30,8 @@ class StoreProgCollecteurs extends Component
             $this->collecteur_id = $this->prog->collecteur_id;
             $this->type_id = $this->prog->type_id;
             $this->cycle_id = $this->prog->cycle_id;
+        } else {
+            // No seance_id to set for create mode
         }
         $this->user_id = auth()->id();
     }
@@ -41,10 +45,10 @@ class StoreProgCollecteurs extends Component
 
         if ($this->isEditMode) {
             $service->update($this->prog, $validated);
-            session()->flash('alert-success', 'Programmation mise à jour avec succès.');
+            session()->flash('alert-success','Programmation mise à jour avec succès.');
         } else {
             $service->create($validated);
-            session()->flash('alert-success', 'Programmation créée avec succès.');
+            session()->flash('alert-success','Programmation créée avec succès.');
         }
 
         return $this->redirectRoute('prog-collecteurs', navigate: true);
@@ -55,7 +59,8 @@ class StoreProgCollecteurs extends Component
         $collecteurs = Collecteur::where('is_active', true)->get();
         $types = Type::where('is_active', true)->get();
         $cycles = Cycle::where('is_active', true)->get();
-        return view('livewire.pages.prog-collecteurs.store-prog-collecteurs', compact('collecteurs', 'types', 'cycles'))
+        $seances = Seance::where('is_active', true)->get();
+        return view('livewire.pages.prog-collecteurs.store-prog-collecteurs', compact('collecteurs', 'types', 'cycles', 'seances'))
             ->layout('layouts.base', ['title' => 'Programmation des Collecteurs']);
     }
 }

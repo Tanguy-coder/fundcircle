@@ -5,15 +5,17 @@ namespace App\Livewire\Pages\Collectes;
 use App\Models\Collecte;
 use App\Services\CollecteService;
 use Livewire\Component;
-use Livewire\WithPagination; // Add this trait
+use Livewire\Attributes\On;
+use Livewire\WithPagination;
 
 class ViewCollectes extends Component
 {
-    use WithPagination; // Use the trait
+    use WithPagination;
 
-    // Remove public $collectes;
-
-    protected $listeners = ['collecte-deleted' => 'render']; // Change listener to render
+    public $show = false; // 👈 Obligatoire pour le modal
+    public $itemIdToDelete; // To store the ID of the item to delete
+    public $confirmMessage; // To store the message for the modal
+    public $collectes; // Public property to hold the list of collectes
 
     protected CollecteService $collecteService;
 
@@ -22,21 +24,46 @@ class ViewCollectes extends Component
         $this->collecteService = $collecteService;
     }
 
-    // Remove public function mount()
-
-    public function delete(Collecte $collecte)
+    public function mount()
     {
-        $this->collecteService->deleteCollecte($collecte);
-        $this->dispatch('collecte-deleted');
-        session()->flash('alert-success', 'Collecte supprimée avec succès.');
-        $this->dispatch('datatableUpdated');
+        $this->collectes = Collecte::with(['seance', 'collecteur', 'adhesion'])->get();
+    }
+
+    // Method to open the confirmation modal
+    public function confirmDelete($id)
+    {
+        $collecte = Collecte::with(['seance', 'collecteur', 'membre'])->find($id);
+        $this->itemIdToDelete = $id;
+        $this->confirmMessage = "Confirmez-vous la suppression de la collecte du {$collecte->seance->date->format('d/m/Y')} par {$collecte->collecteur->nom} {$collecte->collecteur->prenom} pour le membre {$collecte->membre->nom} {$collecte->membre->prenom} ({$collecte->membre->matricule}) ? Cette action sera irréversible et pourrait engendrer des problèmes de cohérence.";
+        $this->show = true; // Show the modal
+        $this->dispatch('showBootstrapModal'); // Dispatch event to show modal via JS
+    }
+
+    // Method called when deletion is confirmed in the modal
+    #[On('deleteConfirmed')]
+    public function deleteConfirmed(CollecteService $collecteService)
+    {
+        if ($this->itemIdToDelete) {
+            try {
+                $collecte = Collecte::findOrFail($this->itemIdToDelete);
+                $collecteService->delete($collecte);
+                $this->dispatch('alert', type: 'success', message: 'Collecte supprimée avec succès.');
+            } catch (\Exception $e) {
+                $this->dispatch('alert', type: 'error', message: 'Erreur lors de la suppression de la collecte.');
+            }
+            $this->itemIdToDelete = null; // Reset ID
+
+            // Re-fetch collectes to update the list
+            $this->collectes = Collecte::with(['seance', 'collecteur', 'adhesion'])->get();
+        }
+        $this->show = false; // Hide the modal
+        $this->dispatch('hideBootstrapModal'); // Dispatch event to hide modal via JS
     }
 
     public function render()
     {
-        $collectes = Collecte::with(['adhesion.membre', 'membre', 'collecteur', 'seance', 'user'])->get(); // Fetch all data for client-side DataTables pagination
         return view('livewire.pages.collectes.view-collectes', [
-            'collectes' => $collectes,
+            'collectes' => $this->collectes,
         ])->layout('layouts.base', ['title' => 'Liste des Collectes']);
     }
 }

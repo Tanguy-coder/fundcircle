@@ -9,10 +9,8 @@ class ViewActionLogs extends Component
 {
     public function render()
     {
-        $actionLogs = ActionLog::latest()->get(); // Fetch all action logs, ordered by latest first
-
-        return view('livewire.pages.action-logs.view-action-logs', [
-            'actionLogs' => $actionLogs,
-        ])->layout('layouts.base', ['title' => 'Consultation des Logs d\'Action']);
+        $actionLogs = ActionLog::orderByDesc('created_at')->get();
+        return view('livewire.pages.action-logs.view-action-logs', compact('actionLogs'))
+            ->layout('layouts.base', ['title' => 'Journal des Actions']);
     }
 }
