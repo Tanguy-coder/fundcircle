@@ -28,7 +28,13 @@ class ViewRestitutions extends Component
     {
         $restitution = Restitution::with(['adhesion.membre'])->find($id);
         $this->itemIdToDelete = $id;
-        $this->confirmMessage = "Confirmez-vous la suppression de la restitution du {$restitution->date->format('d/m/Y')} pour le membre {$restitution->adhesion->membre->nom} {$restitution->adhesion->membre->prenom} ? Cette action sera irréversible et pourrait engendrer des problèmes de cohérence.";
+        
+        $membre = $restitution->adhesion->membre;
+        $montant = number_format($restitution->montant, 0, ',', ' ');
+        $date = $restitution->date->format('d/m/Y');
+
+        $this->confirmMessage = "Confirmez-vous la suppression de la restitution de {$montant} F CFA du {$date} pour le membre {$membre->nom} {$membre->prenom} (Matricule: {$membre->matricule}) ? Cette action sera irréversible et pourrait engendrer des problèmes de cohérence.";
+        
         $this->show = true; // Show the modal
         $this->dispatch('showBootstrapModal'); // Dispatch event to show modal via JS
     }

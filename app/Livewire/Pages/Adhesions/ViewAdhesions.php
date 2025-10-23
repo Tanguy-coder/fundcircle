@@ -15,14 +15,12 @@ class ViewAdhesions extends Component
     public $show = false; // 👈 Obligatoire pour le modal
     public $itemIdToDelete;
     public $confirmMessage;
-    public $adhesions; // Public property to hold the list of adhesions
+
+    // The $adhesions property is no longer needed here as it will be fetched in the render method.
 
     public function mount()
     {
-        $this->adhesions = Adhesion::with(['membre', 'cycle', 'type'])
-            ->withSum('collectes', 'montant')
-            ->withSum('restitutions', 'montant')
-            ->get();
+        // Data is now fetched in the render method to ensure it's always fresh.
     }
 
     // Method to open the confirmation modal
@@ -30,7 +28,7 @@ class ViewAdhesions extends Component
     {
         $adhesion = Adhesion::with(['membre', 'cycle'])->find($id);
         $this->itemIdToDelete = $id;
-        $this->confirmMessage = "Confirmez-vous la suppression de l\'adhésion du membre {$adhesion->membre->nom} {$adhesion->membre->prenom} (Cycle: {$adhesion->cycle->libelle}) ? Cette action sera irréversible et pourrait engendrer des problèmes de cohérence.";
+        $this->confirmMessage = "Confirmez-vous la suppression de l\ adhéésion du membre {$adhesion->membre->nom} {$adhesion->membre->prenom} (Cycle: {$adhesion->cycle->libelle}) ? Cette action sera irréversible et pourrait engendrer des problèmes de cohérence.";
         $this->show = true; // Show the modal
         $this->dispatch('showBootstrapModal'); // Dispatch event to show modal via JS
     }
@@ -49,8 +47,7 @@ class ViewAdhesions extends Component
             }
             $this->itemIdToDelete = null; // Reset ID
 
-            // Re-fetch adhesions to update the list
-            $this->adhesions = Adhesion::with(['membre', 'cycle', 'type'])->get();
+            // No need to re-fetch adhesions here, render() will do it.
         }
         $this->show = false; // Hide the modal
         $this->dispatch('hideBootstrapModal'); // Dispatch event to hide modal via JS
@@ -58,8 +55,13 @@ class ViewAdhesions extends Component
 
     public function render()
     {
+        $adhesions = Adhesion::with(['membre', 'cycle', 'type'])
+            ->withSum('collectes', 'montant')
+            ->withSum('restitutions', 'montant')
+            ->get();
+
         return view('livewire.pages.adhesions.view-adhesions', [
-            'adhesions' => $this->adhesions,
+            'adhesions' => $adhesions,
         ])->layout('layouts.base', ['title' => 'Liste des Adhesions']);
     }
 }

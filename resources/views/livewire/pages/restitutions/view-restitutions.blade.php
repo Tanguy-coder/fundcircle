@@ -53,7 +53,7 @@
                             </div>
                             @include('layouts.partials.confirmation-modal', [
                                 'title' => 'Suppression d’une Restitution',
-                                'message' => '$confirmMessage',
+                                'message' => $confirmMessage,
                                 'confirmAction' => 'deleteConfirmed'
                             ])
                         </div>

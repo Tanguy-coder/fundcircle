@@ -21,6 +21,10 @@ class StoreRestitutions extends Component
     public $cycle_id = null;
     public ?string $membreInfo = null;
 
+    public $withdrawableAmount = null;
+    public $totalCotisations = 0;
+    public $totalRestitutions = 0;
+
     protected function rules()
     {
         return [
@@ -79,6 +83,7 @@ class StoreRestitutions extends Component
             // Set static info for the view
             $membre = $this->restitution->adhesion->membre;
             $this->membreInfo = "{$membre->matricule} | {$membre->nom} {$membre->prenom}";
+            $this->calculateWithdrawableAmount();
         } else {
             $this->date = now()->format('Y-m-d'); // Set default for new restitution
         }
@@ -108,8 +113,47 @@ class StoreRestitutions extends Component
     {
         if ($property === 'cycle_id') {
             $this->reset('adhesion_id');
-            $this->dispatch('reinit-select2');
+            $this->resetWithdrawable();
+            $this->dispatch('reinit-adhesion-select');
         }
+        if ($property === 'adhesion_id') {
+            $this->calculateWithdrawableAmount();
+        }
+    }
+
+    public function calculateWithdrawableAmount()
+    {
+        $value = $this->adhesion_id;
+        if (empty($value)) {
+            $this->resetWithdrawable();
+            return;
+        }
+
+        $adhesion = Adhesion::withSum('collectes', 'montant')
+                            ->withSum('restitutions', 'montant')
+                            ->find($value);
+
+        if (!$adhesion) {
+            $this->resetWithdrawable();
+            return;
+        }
+
+        $this->totalCotisations = $adhesion->collectes_sum_montant ?? 0;
+        $totalRestitutions = $adhesion->restitutions_sum_montant ?? 0;
+
+        if ($this->isEditMode && $this->restitution->adhesion_id == $value) {
+            $totalRestitutions -= $this->restitution->getOriginal('montant');
+        }
+
+        $this->totalRestitutions = $totalRestitutions;
+        $this->withdrawableAmount = $this->totalCotisations - $this->totalRestitutions;
+    }
+    
+    public function resetWithdrawable()
+    {
+        $this->withdrawableAmount = null;
+        $this->totalCotisations = 0;
+        $this->totalRestitutions = 0;
     }
 
     public function render()

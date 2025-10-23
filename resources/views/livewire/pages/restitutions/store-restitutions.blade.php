@@ -11,7 +11,6 @@
                 @can($isEditMode ? 'UPDATE_RESTITUTIONS' : 'INSERT_RESTITUTIONS')
                 <form wire:submit.prevent="store">
                     <div class="card-body">
-
                         {{-- Utilisation d'une grille principale --}}
                         <div class="row">
 
@@ -22,17 +21,16 @@
                                     {{-- Mode Édition : Affichage des champs désactivés (Cycle & Adhésion) --}}
                                     <div class="form-group">
                                         <label>Cycle</label>
-                                        {{-- Le champ est désactivé et affiche le cycle actuel --}}
                                         <select class="form-control" disabled>
                                             <option value="{{ $restitution->adhesion->cycle->id }}" selected>{{ $restitution->adhesion->cycle->libelle }}</option>
                                         </select>
                                     </div>
                                     <div class="form-group">
                                         <label>Adhérent(e)</label>
-                                         {{-- Le champ est désactivé et affiche l'adhérent actuel --}}
                                         <select class="form-control" disabled>
                                              <option value="{{ $restitution->adhesion->id }}" selected>{{ $membreInfo }}</option>
                                         </select>
+                                    
                                     </div>
                                     <div class="form-group">
                                         <label for="date">Date de Restitution <span class="text-danger">*</span></label>
@@ -41,7 +39,7 @@
                                     </div>
                                 @else
                                     {{-- Mode Création : Champs sélectionnables (Cycle & Adhésion) --}}
-                                    <div class="form-group" wire:ignore>
+                                    <div class="form-group">
                                         <label for="cycle_id">Cycle <span class="text-danger">*</span></label>
                                         <select class="form-control select2bs4 @error('cycle_id') is-invalid @enderror" id="cycle_id" wire:model.live="cycle_id">
                                             <option value="">Choisir un cycle</option>
@@ -52,8 +50,8 @@
                                         @error('cycle_id') <span class="text-danger">{{ $message }}</span> @enderror
                                     </div>
 
-                                    <div class="form-group" wire:ignore>
-                                        <label for="adhesion_id">Adhésion <span class="text-danger">*</span></label>
+                                    <div class="form-group">
+                                        <label for="adhesion_id">Adhérent(e) <span class="text-danger">*</span></label>
                                         <select class="form-control select2bs4 @error('adhesion_id') is-invalid @enderror" id="adhesion_id" wire:model.live="adhesion_id">
                                             <option value="">Choisir une adhésion</option>
                                             @foreach($adhesions as $adhesion)
@@ -62,6 +60,8 @@
                                         </select>
                                         @error('adhesion_id') <span class="text-danger">{{ $message }}</span> @enderror
                                     </div>
+
+
 
                                     <div class="form-group">
                                         <label for="date">Date de Restitution <span class="text-danger">*</span></label>
@@ -89,6 +89,34 @@
                             </div>
 
                         </div>
+
+                        @if(!is_null($withdrawableAmount))
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <div class="p-3 bg-light rounded border">
+                                    <p class="mb-1"><strong>Total des cotisations :</strong> <strong class="float-right">{{ number_format($totalCotisations, 0, ',', ' ') }} F CFA</strong></p>
+
+                                    @if($isEditMode)
+                                        <p class="mb-1"><strong>Total des autres retraits :</strong> <strong class="float-right">{{ number_format($totalRestitutions, 0, ',', ' ') }} F CFA</strong></p>
+                                    @else
+                                        <p class="mb-1"><strong>Total des retraits :</strong> <strong class="float-right">{{ number_format($totalRestitutions, 0, ',', ' ') }} F CFA</strong></p>
+                                    @endif
+
+                                    <hr class="my-2">
+                                    <div class="alert alert-success text-center py-2" role="alert">
+                                        <h5 class="alert-heading mb-1 font-weight-bold">
+                                            @if($isEditMode)
+                                                Montant Disponible (avant cette restitution)
+                                            @else
+                                                Montant Disponible
+                                            @endif
+                                        </h5>
+                                        <p class="mb-0" style="font-size: 2rem; font-weight: 700;">{{ number_format($withdrawableAmount, 0, ',', ' ') }} F CFA</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        @endif
                     </div>
 
                     <div class="card-footer text-right">
@@ -109,35 +137,37 @@
 </div>
 @push('scripts')
 <script>
-    function initializeSelect2() {
-        $('#cycle_id').select2({
-            theme: 'bootstrap4'
-        }).on('change', function () {
-            @this.set('cycle_id', $(this).val());
-        });
+    // This function initializes or re-initializes a select2 element
+    // with a handler to communicate back to Livewire.
+    function initSelect2(elementId, propertyName) {
+        const element = $('#' + elementId);
 
-        $('#adhesion_id').select2({
+        // Destroy any existing instance
+        if (element.data('select2')) {
+            element.select2('destroy');
+        }
+
+        element.select2({
             theme: 'bootstrap4'
-        }).on('change', function () {
-            @this.set('adhesion_id', $(this).val());
+        }).on('change', function() {
+            // Manually update the Livewire property
+            @this.set(propertyName, $(this).val());
         });
     }
 
+    // Initialize on first page load
     $(function () {
-        // Initialisation au chargement de la page pour le mode Création initial
-        initializeSelect2();
+        initSelect2('cycle_id', 'cycle_id');
+        initSelect2('adhesion_id', 'adhesion_id');
     });
 
+    // Re-initialize after Livewire updates the DOM
     document.addEventListener('livewire:init', () => {
-        Livewire.hook('morph.updated', ({ el, component }) => {
-            // Ré-initialiser Select2 uniquement si nous sommes en mode Création
-            // (car les champs en mode édition sont des <select> désactivés sans Select2)
-            if (!component.serverMemo.data.isEditMode) {
-                // Détruire les instances existantes avant de ré-initialiser
-                $('#cycle_id').select2('destroy');
-                $('#adhesion_id').select2('destroy');
-                initializeSelect2();
-            }
+        Livewire.hook('morph.updated', () => {
+            // We only need to re-init adhesion_id if it was re-rendered.
+            // But re-initializing both is safer and mirrors the 'collectes' pattern.
+            initSelect2('cycle_id', 'cycle_id');
+            initSelect2('adhesion_id', 'adhesion_id');
         });
     });
 </script>
