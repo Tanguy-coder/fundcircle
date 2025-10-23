@@ -4,7 +4,7 @@ namespace App\Livewire\Pages\Collecteurs;
 
 use App\Http\Requests\StoreCollecteurRequest;
 use App\Models\Collecteur;
-use App\Models\User; // To fetch users for dropdown
+use App\Models\User;
 use App\Services\CollecteurService;
 use App\Services\UserService;
 use Livewire\Component;
@@ -21,6 +21,7 @@ class StoreCollecteurs extends Component
     public $telephone2;
     public bool $is_active = true;
     public $user_id;
+    public $userName;
 
     public $isEditMode = false;
 
@@ -46,16 +47,13 @@ class StoreCollecteurs extends Component
                 $this->telephone1 = $collecteur->telephone1;
                 $this->telephone2 = $collecteur->telephone2;
                 $this->is_active = $collecteur->is_active;
-                $this->user_id = $collecteur->user_id;
+                $this->user_id = $collecteur->user_id; // Keep for reference
+                $this->userName = $collecteur->user->username; // Set username for display
             }
             $this->authorize('update', $collecteur);
         } else {
             $this->authorize('create', Collecteur::class);
             $this->is_active = true; // Default to true for new collecteurs
-            // Automatically assign current user if user_id is not set and user is authenticated
-            if (auth()->check() && is_null($this->user_id)) {
-                $this->user_id = auth()->id();
-            }
         }
     }
 
@@ -68,10 +66,12 @@ class StoreCollecteurs extends Component
             $this->authorize('create', Collecteur::class);
         }
 
-                    $request = new StoreCollecteurRequest();
-                    $request->collecteurId = $this->collecteurId;
+        $request = new StoreCollecteurRequest();
+        $rules = $request->rules($this->collecteurId);
+        // user_id is no longer part of the form
+        unset($rules['user_id']);
 
-                    $validated = $this->validate($request->rules($this->collecteurId));
+        $validated = $this->validate($rules);
         $validated['nom'] = strtoupper($validated['nom']);
         $validated['prenom'] = strtoupper($validated['prenom']);
 
@@ -80,16 +80,12 @@ class StoreCollecteurs extends Component
             $this->collecteurService->update($collecteur, $validated);
             session()->flash('alert-success','Collecteur mis à jour avec succès.');
         } else {
-            
+            // Manually add the authenticated user's ID for creation
+            $validated['user_id'] = auth()->id();
             $this->collecteurService->create($validated);
             session()->flash('alert-success','Collecteur créé avec succès.');
         }
         return $this->redirectRoute('collecteurs', navigate: true);
-    }
-
-    public function getUsersProperty()
-    {
-        return $this->userService->getAllUsers(); // Fetch all users for the dropdown from service
     }
 
     public function render()

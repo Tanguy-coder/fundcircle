@@ -61,16 +61,14 @@
                             @error('is_active') <span class="text-danger">{{ $message }}</span> @enderror
                         </div>
 
-                        <div class="form-group" wire:ignore>
-                            <label for="user_id">Utilisateur <span class="text-danger">*</span></label>
-                            <select class="form-control select2bs4 @error('user_id') is-invalid @enderror" id="user_id">
-                                <option value="">Choisir un utilisateur</option>
-                                @foreach($this->users as $user)
-                                    <option value="{{ $user->id }}" @if($user->id == $user_id) selected @endif>{{ $user->nom }} {{ $user->prenom }} ({{ $user->username }})</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        @error('user_id') <span class="text-danger">{{ $message }}</span> @enderror
+                        @if($isEditMode)
+                            <div class="form-group">
+                                <label>Utilisateur (Créateur)</label>
+                                <input type="text" class="form-control" value="{{ $userName }}" disabled>
+                            </div>
+                        @endif
+
+
                     </div>
                     <div class="card-footer text-right">
                         <a href="{{ route('collecteurs') }}" wire:navigate class="btn btn-secondary">Annuler</a>
@@ -94,11 +92,7 @@
 <script>
     $(function () {
         // Initialize Select2 Elements
-        $('#user_id').select2({
-            theme: 'bootstrap4'
-        }).on('change', function () {
-            @this.set('user_id', $(this).val());
-        });
+
     });
 </script>
 @endpush
