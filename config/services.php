@@ -37,6 +37,8 @@ return [
 
     'ai' => [
         'api_key' => env('GEMINI_API_KEY'),
+        'rate_limit' => env('AI_RATE_LIMIT', 60),
+        'rate_limit_decay' => env('AI_RATE_LIMIT_DECAY', 1),
     ],
 
 ];

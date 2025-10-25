@@ -12,7 +12,7 @@ class AiService
     protected Client $client;
     protected ?string $apiKey;
     protected int $maxRetries = 3;
-    protected int $timeout = 30;
+    protected int $timeout = 90;
 
     public function __construct()
     {
@@ -254,8 +254,8 @@ class AiService
     protected function checkRateLimit(): bool
     {
         $key = 'ai_service_rate_limit:' . request()->ip();
-        $maxRequests = config('services.ai.rate_limit', 10); // 10 requêtes
-        $decayMinutes = config('services.ai.rate_limit_decay', 1); // par minute
+        $maxRequests = (int) config('services.ai.rate_limit', 60); // 60 requêtes
+        $decayMinutes = (int) config('services.ai.rate_limit_decay', 1); // par minute
 
         $attempts = Cache::get($key, 0);
 
@@ -384,11 +384,29 @@ class AiService
     /**
      * Génère et exécute une requête Eloquent de manière sécurisée.
      */
-    public function getEloquentResponse(string $prompt): array
+    public function getEloquentResponse(string $prompt, array $history = []): array
     {
         // Étape 1: Obtenir le schéma de la base de données de manière sécurisée
         $schema = $this->getDatabaseSchema();
-        $fullPrompt = "En te basant sur le schéma de base de données suivant:\n\n"
+
+        // NOUVEAU: Construire l'historique de la conversation
+        $historyString = '';
+        if (!empty($history)) {
+            $historyString .= "=== HISTORIQUE DE LA CONVERSATION (pour le contexte) ===\n\n";
+            // Prendre les 3 derniers échanges, les mettre dans l'ordre chronologique
+            $recentHistory = array_slice(array_reverse($history), 0, 3);
+            foreach ($recentHistory as $entry) {
+                $historyString .= "Humain: " . ($entry['prompt'] ?? '') . "\n";
+                // On ne met la réponse de l'IA que si elle était réussie
+                if (($entry['status'] ?? 'error') === 'success') {
+                    $historyString .= "IA: " . ($entry['response'] ?? '') . "\n\n";
+                }
+            }
+            $historyString .= "=== FIN DE L'HISTORIQUE ===\n\n";
+        }
+
+        $fullPrompt = $historyString // Ajout de l'historique
+        . "En te basant sur le schéma de base de données suivant:\n\n"
         . $schema
         . "\n\n=== INSTRUCTIONS STRICTES ===\n\n"
 
@@ -477,8 +495,8 @@ class AiService
 
         // Étape 2: Générer le code Eloquent via l'API IA
         $generationResult = $this->generateContent($fullPrompt, [
-            'temperature' => 0.2,
-            'maxOutputTokens' => 1024, // Increased token limit
+            'temperature' => 0.5,
+            'maxOutputTokens' => 4096, // Increased token limit
         ]);
 
         if (!$generationResult['success']) {
@@ -540,7 +558,7 @@ class AiService
                 $formattedData = substr($formattedData, 0, $maxDataLength) . "\n... (données tronquées pour la concision de l'IA)";
             }
 
-            $humanReadablePrompt = "En réponse à \"{$prompt}\", voici les données extraites de la base de données, présentées de manière conversationnelle et facile à comprendre pour un humain. Évite les tableaux bruts et les listes techniques. Résume l'information de manière narrative.\n\nDonnées:\n" . $formattedData;
+            $humanReadablePrompt = "En te basant sur la question initiale \"{$prompt}\", résume les données suivantes en une seule phrase concise et directe. Ne fournis que le résumé final, sans détails superflus ni introduction.\n\nDonnées:\n" . $formattedData;
 
             $humanReadableResult = $this->generateContent($humanReadablePrompt, [
                 'temperature' => 0.5, // A bit more creative for formatting
@@ -548,11 +566,26 @@ class AiService
             ]);
 
             if ($humanReadableResult['success']) {
-                return ['success' => true, 'data' => $humanReadableResult['data'], 'error' => null];
+                return [
+                    'success' => true,
+                    'data' => [
+                        'summary' => $humanReadableResult['data'],
+                        'rawData' => $data // The raw array from the database
+                    ],
+                    'error' => null
+                ];
             } else {
                 // If AI fails to format, return raw data with a warning
                 Log::warning('AI failed to format query result', ['error' => $humanReadableResult['error'], 'raw_data' => $data]);
-                return ['success' => true, 'data' => "L\'IA n\'a pas pu formater la réponse. Voici les données brutes :\n" . json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), 'error' => null];
+                $rawJson = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+                return [
+                    'success' => true,
+                    'data' => [
+                        'summary' => "L'IA n'a pas pu formater la réponse. Voici les données brutes :\n" . $rawJson,
+                        'rawData' => $data
+                    ],
+                    'error' => null
+                ];
             }
 
         } catch (\Throwable $e) {
@@ -605,5 +638,35 @@ class AiService
 
             return $schemaDescription;
         });
+    }
+
+    /**
+     * Reformats raw data into a detailed, human-readable narrative.
+     */
+    public function formatAsDetailedNarrative(array $data, string $originalPrompt): array
+    {
+        $formattedData = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+
+        // Truncate data if it's too large for the AI prompt
+        $maxDataLength = 3072;
+        if (strlen($formattedData) > $maxDataLength) {
+            $formattedData = substr($formattedData, 0, $maxDataLength) . "\n... (données tronquées pour la concision de l'IA)";
+        }
+
+        // The original, verbose prompt for formatting
+        $humanReadablePrompt = "En réponse à \"{$originalPrompt}\", voici les données extraites de la base de données, présentées de manière conversationnelle et facile à comprendre pour un humain. Évite les tableaux bruts et les listes techniques. Résume l'information de manière narrative.\n\nDonnées:\n" . $formattedData;
+
+        $humanReadableResult = $this->generateContent($humanReadablePrompt, [
+            'temperature' => 0.5,
+            'maxOutputTokens' => 4096,
+        ]);
+
+        if ($humanReadableResult['success']) {
+            return ['success' => true, 'data' => $humanReadableResult['data'], 'error' => null];
+        } else {
+            // If AI fails to format, return raw data with a warning
+            Log::warning('AI failed to format query result for details', ['error' => $humanReadableResult['error'], 'raw_data' => $data]);
+            return ['success' => false, 'data' => null, 'error' => $humanReadableResult['error']];
+        }
     }
 }

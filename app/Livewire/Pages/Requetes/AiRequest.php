@@ -75,8 +75,8 @@ class AiRequest extends Component
 
         if ($result['success']) {
             if ($isQuery) {
-                $this->queryResult = $result['data'];
-                $this->displayedResponse = json_encode($result['data'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+                $this->queryResult = $result['data']['rawData']; // Store the raw array
+                $this->displayedResponse = $result['data']['summary']; // Display the summary string
             } else {
                 $this->displayedResponse = $result['data'];
             }
@@ -84,7 +84,7 @@ class AiRequest extends Component
             AiRequestLog::create([
                 'user_id' => Auth::id(),
                 'prompt' => $logPrompt,
-                'response' => $this->displayedResponse,
+                'response' => is_string($this->displayedResponse) ? $this->displayedResponse : json_encode($this->displayedResponse),
                 'status' => 'success',
             ]);
         } else {
@@ -116,9 +116,50 @@ class AiRequest extends Component
 
     public function executeQuery()
     {
+        // NOUVEAU: Détecter la demande de détails
+        $detailsKeywords = ['détails', 'details', 'plus d\'infos', 'donne les détails', 'detail'];
+        $prompt_lower = strtolower($this->prompt);
+        $isDetailsRequest = false;
+        foreach ($detailsKeywords as $keyword) {
+            if (str_contains($prompt_lower, $keyword)) {
+                $isDetailsRequest = true;
+                break;
+            }
+        }
+
+        if ($isDetailsRequest && $this->queryResult && $this->activePrompt) {
+            $this->handleDetailsRequest();
+            return;
+        }
+
         $this->handleRequest(function (AiService $service, string $prompt) {
-            return $service->getEloquentResponse($prompt);
+            return $service->getEloquentResponse($prompt, $this->history);
         }, true);
+    }
+
+    private function handleDetailsRequest()
+    {
+        $aiService = app(AiService::class);
+        if (!$aiService->isAvailable()) {
+            session()->flash('error', 'Service IA non configuré.');
+            return;
+        }
+
+        $this->isLoading = true;
+
+        // Appelle la nouvelle méthode du service
+        $result = $aiService->formatAsDetailedNarrative($this->queryResult, $this->activePrompt);
+
+        $this->isLoading = false;
+
+        if ($result['success']) {
+            $this->displayedResponse = $result['data'];
+        } else {
+            $this->queryError = $result['error'];
+            $this->displayedResponse = 'Erreur lors de la génération des détails: ' . $result['error'];
+        }
+
+        $this->prompt = ''; // Vider le prompt après la requête
     }
 
     public function editPrompt()
