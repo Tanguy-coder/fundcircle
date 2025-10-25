@@ -20,6 +20,7 @@ use App\Livewire\Pages\Seances\StoreSeances;
 use App\Livewire\Pages\Collectes\ViewCollectes; // Added
 use App\Livewire\Pages\Collectes\StoreCollectes; // Added
 use App\Livewire\Pages\Collectes\EditCollectes; // Added
+use App\Livewire\Pages\Requetes\AiRequest;
 
 /*
 |--------------------------------------------------------------------------
@@ -105,6 +106,13 @@ Route::group(['middleware' => ['auth']], function () {
 
     // Action Log Management Routes
     Route::get(('/action-logs'), ViewActionLogs::class)->name('action-logs')->middleware('permission:VIEW_ACTION_LOGS');
+
+    // Structure Management Routes
+    Route::get('/structure/edit', \App\Livewire\Settings\StructureForm::class)->name('structure.edit');
+
+    // AI Request Management Routes
+    Route::get('/ai-requests',AiRequest::class)->name('ai-requests')->middleware('permission:DO_AI_REQUESTS');
+
 });
 
 
@@ -142,7 +150,6 @@ Route::middleware(['auth'])->group(function () {
 require __DIR__.'/auth.php';
 
 // Route pour les informations de la structure
-Route::get('/structure/edit', \App\Livewire\Settings\StructureForm::class)->name('structure.edit');
 
 
 // Development-only setup route (commented out for safety)

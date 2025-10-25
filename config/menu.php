@@ -141,6 +141,12 @@ return [
         ]
     ],
     [
+        'text' => 'Requeter avec l\'IA',
+        'url'  => '/ai-requests',
+        'icon' => 'fas fa-robot',
+        'allowedTo' => ['DO_AI_REQUESTS'],
+    ],
+    [
         'text'    => 'Espace Paramètres',
         'icon'    => 'fas fa-cogs',
         'allowedTo' => ['VIEW_SETTINGS'], // A general permission for the settings menu

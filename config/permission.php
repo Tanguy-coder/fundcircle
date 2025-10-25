@@ -96,5 +96,8 @@ return [
 
         // Structure
         ['id' => 65, 'nom' => 'Modifier la Structure', 'code' => 'EDIT_STRUCTURE', 'description' => 'Modifier les informations de la structure'],
+
+        // AI
+        ['id' => 66, 'nom' => 'Requeter avec l\'IA', 'code' => 'DO_AI_REQUESTS', 'description' => 'Utiliser l\'intelligence artificielle pour les requêtes'],
     ],
 ];
