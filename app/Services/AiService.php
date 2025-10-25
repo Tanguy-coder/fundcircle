@@ -532,11 +532,19 @@ class AiService
             // End NEW filtering
 
             // NEW STEP: Send the data back to the AI for human-readable formatting
-            $humanReadablePrompt = "En réponse à \"{$prompt}\", voici les données extraites de la base de données, présentées de manière conversationnelle et facile à comprendre pour un humain. Évite les tableaux bruts et les listes techniques. Résume l'information de manière narrative.\n\nDonnées:\n" . json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            $formattedData = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+
+            // Truncate data if it's too large for the AI prompt
+            $maxDataLength = 3072; // Reduced for more aggressive truncation
+            if (strlen($formattedData) > $maxDataLength) {
+                $formattedData = substr($formattedData, 0, $maxDataLength) . "\n... (données tronquées pour la concision de l'IA)";
+            }
+
+            $humanReadablePrompt = "En réponse à \"{$prompt}\", voici les données extraites de la base de données, présentées de manière conversationnelle et facile à comprendre pour un humain. Évite les tableaux bruts et les listes techniques. Résume l'information de manière narrative.\n\nDonnées:\n" . $formattedData;
 
             $humanReadableResult = $this->generateContent($humanReadablePrompt, [
                 'temperature' => 0.5, // A bit more creative for formatting
-                'maxOutputTokens' => 2048, // Increased token limit for formatting
+                'maxOutputTokens' => 4096, // Increased to max for formatting
             ]);
 
             if ($humanReadableResult['success']) {
