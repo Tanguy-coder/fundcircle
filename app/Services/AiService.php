@@ -11,8 +11,8 @@ class AiService
 {
     protected Client $client;
     protected ?string $apiKey;
-    protected int $maxRetries = 3;
-    protected int $timeout = 90;
+    protected int $maxRetries = 4;
+    protected int $timeout = 120;
 
     public function __construct()
     {
@@ -299,6 +299,7 @@ class AiService
     {
         Log::info('isQuerySafe received code', ['code' => $code, 'hex' => bin2hex($code), 'length' => strlen($code)]); // DEBUG LOG
 
+
         // Whitelist of safe, read-only Eloquent/Collection methods
         $safeMethods = [
             'get', 'first', 'find', 'value', 'pluck', 'count', 'sum', 'avg', 'max', 'min',
@@ -313,6 +314,7 @@ class AiService
             'all', // Added for static calls like Model::all()
             'subYears', // Added for date manipulation
             'whereHas', // Added for relationship queries
+            'selectRaw', // Added to allow raw select statements for AI generated queries
         ];
 
         // 1. Check for any obviously malicious code patterns
@@ -436,6 +438,7 @@ class AiService
         . "   - Pour compter les relations : ->withCount('relation')\n"
         . "   - Pour filtrer sur les relations : ->whereHas('relation', function(\$q) { \$q->where(...); })\n"
         . "   - Pour des jointures complexes : ->join('table', 'table1.id', '=', 'table2.foreign_id')\n\n"
+        . "   - Quand l'utilisateur demande une information qui n'est pas dans la table principale, utilise les relations pour récupérer l'information depuis les tables liées. Par exemple, si l'utilisateur demande le nom du collecteur, utilise la relation `collecteur` sur le modèle `Collecte`\n\n"
 
         . "4. FILTRES ET CONDITIONS:\n"
         . "   - Dates : ->whereDate(), ->whereMonth(), ->whereYear(), ->whereBetween()\n"
@@ -518,9 +521,11 @@ class AiService
 
         // Étape 4: Exécuter le code et gérer les résultats
         try {
+            Log::info('Before eval', ['code' => $eloquentCode]);
             $result = (function () use ($eloquentCode) {
                 return eval('return ' . $eloquentCode);
             })();
+            Log::info('After eval', ['result_type' => gettype($result)]);
 
             // Gérer la sérialisation des modèles pour éviter les fuites de données
             if ($result instanceof \Illuminate\Support\Collection) {
@@ -550,7 +555,9 @@ class AiService
             // End NEW filtering
 
             // NEW STEP: Send the data back to the AI for human-readable formatting
+            Log::info('Before json_encode', ['data_type' => gettype($data), 'data_size' => count($data)]);
             $formattedData = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            Log::info('After json_encode', ['formatted_data_length' => strlen($formattedData), 'json_encode_result' => (is_string($formattedData) ? 'success' : 'failure')]);
 
             // Truncate data if it's too large for the AI prompt
             $maxDataLength = 3072; // Reduced for more aggressive truncation
@@ -558,12 +565,19 @@ class AiService
                 $formattedData = substr($formattedData, 0, $maxDataLength) . "\n... (données tronquées pour la concision de l'IA)";
             }
 
-            $humanReadablePrompt = "En te basant sur la question initiale \"{$prompt}\", résume les données suivantes en une seule phrase concise et directe. Ne fournis que le résumé final, sans détails superflus ni introduction.\n\nDonnées:\n" . $formattedData;
+            $humanReadablePrompt ="En réponse à \"{$prompt}\", résume les données suivantes de façon claire et concise.
+            Présente les informations essentielles sous une forme naturelle et lisible par un humain,
+            sans entrer dans les détails techniques ni adopter un ton trop narratif.
+            L’objectif est de fournir une réponse synthétique mais suffisamment descriptive pour bien comprendre la situation.
+            Données :
+            {$formattedData}";
 
+            Log::info('Before second generateContent call', ['human_readable_prompt_length' => strlen($humanReadablePrompt)]);
             $humanReadableResult = $this->generateContent($humanReadablePrompt, [
                 'temperature' => 0.5, // A bit more creative for formatting
                 'maxOutputTokens' => 4096, // Increased to max for formatting
             ]);
+            Log::info('After second generateContent call', ['success' => $humanReadableResult['success']]);
 
             if ($humanReadableResult['success']) {
                 return [
@@ -601,36 +615,40 @@ class AiService
         }
     }
 
-    /**
-     * Récupère une représentation textuelle simple du schéma de la base de données.
-     */
     private function getDatabaseSchema(): string
     {
         return Cache::remember('database_schema_for_ai', 3600, function () {
             $schemaDescription = "/*\n";
 
-            // Liste des tables
             $tables = \Illuminate\Support\Facades\DB::select('SHOW TABLES');
-            $tableKey = 'Tables_in_' . env('DB_DATABASE'); // nom de la clé selon la BDD
+            $tableKey = 'Tables_in_' . env('DB_DATABASE');
 
             foreach ($tables as $table) {
                 $tableName = $table->$tableKey;
 
                 if (in_array($tableName, [
-                    'migrations', 'failed_jobs', 'password_reset_tokens', 'cache', 'cache_locks', 'jobs', 'sessions', 'ai_request_logs', 'action_logs'
+                    'migrations', 'failed_jobs', 'password_reset_tokens', 'cache', 'cache_locks', 'jobs', 'sessions', 'ai_request_logs',
                 ])) continue;
 
-                // Décrire la structure de la table
-                $columns = \Illuminate\Support\Facades\DB::select("DESCRIBE `{$tableName}`"); // Use `{$tableName}` for safety against reserved words
+                $columns = \Illuminate\Support\Facades\DB::select("DESCRIBE `{$tableName}`");
 
                 $schemaDescription .= "Table: {$tableName}\n";
                 foreach ($columns as $column) {
-                     // Exclure les colonnes sensibles, comme fait précédemment
                     if (in_array($column->Field, ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])) {
                         continue;
                     }
                     $schemaDescription .= "  - {$column->Field} ({$column->Type})\n";
                 }
+
+                // Ajout des relations
+                $relations = $this->getRelationshipsForTable($tableName);
+                if (!empty($relations)) {
+                    $schemaDescription .= "  Relationships:\n";
+                    foreach ($relations as $relation) {
+                        $schemaDescription .= "    - {$relation}\n";
+                    }
+                }
+
                 $schemaDescription .= "\n";
             }
 
@@ -638,6 +656,107 @@ class AiService
 
             return $schemaDescription;
         });
+    }
+
+    /**
+     * Retourne les relations pour une table donnée.
+     * C'est une représentation simplifiée, à adapter selon vos modèles Eloquent.
+     */
+    private function getRelationshipsForTable(string $tableName): array
+    {
+        $relations = [
+            'collectes' => [
+                'collecteur (belongsTo App\Models\Collecteur, foreign_key: collecteur_id)',
+                'membre (belongsTo App\Models\Membre, foreign_key: membre_id)',
+                'seance (belongsTo App\Models\Seance, foreign_key: seance_id)',
+                'user (belongsTo App\Models\User, foreign_key: user_id)',
+                'adhesion (belongsTo App\Models\Adhesion, foreign_key: adhesion_id)',
+            ],
+            'collecteurs' => [
+                'collectes (hasMany App\Models\Collecte)',
+                'user (belongsTo App\Models\User, foreign_key: user_id)',
+                'collecteurProgs (hasMany App\Models\CollecteurProg)',
+            ],
+            'membres' => [
+                'adhesions (hasMany App\Models\Adhesion)',
+                'collectes (hasMany App\Models\Collecte)',
+                'restitutions (hasMany App\Models\Restitution)',
+                'user (belongsTo App\Models\User)',
+                'type (belongsTo App\Models\Type)',
+                'tuteur (belongsTo App\Models\Membre, foreign_key: tuteur, local_key: matricule)',
+            ],
+            'cycles' => [
+                'seances (hasMany App\Models\Seance)',
+                'adhesions (hasMany App\Models\Adhesion)',
+                'user (belongsTo App\Models\User)',
+            ],
+            'seances' => [
+                'cycle (belongsTo App\Models\Cycle, foreign_key: cycle_id)',
+                'collectes (hasMany App\Models\Collecte)',
+                'user (belongsTo App\Models\User)',
+                'collecteurProgs (hasMany App\Models\CollecteurProg)',
+            ],
+            'adhesions' => [
+                'membre (belongsTo App\Models\Membre, foreign_key: membre_id)',
+                'cycle (belongsTo App\Models\Cycle, foreign_key: cycle_id)',
+                'collectes (hasMany App\Models\Collecte)',
+                'restitutions (hasMany App\Models\Restitution)',
+                'type (belongsTo App\Models\Type)',
+                'user (belongsTo App\Models\User)',
+            ],
+            'users' => [
+                'membres (belongsToMany App\Models\Membre)',
+                'roles (belongsToMany App\Models\Role)',
+                'cycles (belongsToMany App\Models\Cycle)',
+                'adhesions (hasMany App\Models\Adhesion)',
+                'restitutions (hasMany App\Models\Restitution)',
+                'collectes (hasMany App\Models\Collecte)',
+                'collecteurs (hasMany App\Models\Collecteur)',
+                'collecteurProgs (hasMany App\Models\CollecteurProg)',
+            ],
+            'roles' => [
+                'users (belongsToMany App\Models\User)',
+                'permissions (belongsToMany App\Models\Permission)',
+                'roleUsers (hasMany App\Models\RoleUser)',
+                'permissionRoles (hasMany App\Models\PermissionRole)',
+            ],
+            'permissions' => [
+                'roles (belongsToMany App\Models\Role)',
+                'permissionRoles (hasMany App\Models\PermissionRole)',
+            ],
+            'permission_roles' => [
+                'permission (belongsTo App\Models\Permission)',
+                'role (belongsTo App\Models\Role)',
+            ],
+            'role_users' => [
+                'user (belongsTo App\Models\User)',
+                'role (belongsTo App\Models\Role)',
+            ],
+            'restitutions' => [
+                'adhesion (belongsTo App\Models\Adhesion)',
+                'user (belongsTo App\Models\User)',
+                'membre (belongsTo App\Models\Membre)',
+            ],
+            'types' => [
+                'adhesions (hasMany App\Models\Adhesion)',
+                'collecteurProgs (hasMany App\Models\CollecteurProg)',
+                'membres (hasMany App\Models\Membre)',
+            ],
+            'action_logs' => [
+                'user (belongsTo App\Models\User)',
+            ],
+            'ai_request_logs' => [
+                'user (belongsTo App\Models\User)',
+            ],
+            'collecteur_progs' => [
+                'collecteur (belongsTo App\Models\Collecteur)',
+                'type (belongsTo App\Models\Type)',
+                'cycle (belongsTo App\Models\Cycle)',
+                'user (belongsTo App\Models\User)',
+            ],
+        ];
+
+        return $relations[$tableName] ?? [];
     }
 
     /**
@@ -654,7 +773,7 @@ class AiService
         }
 
         // The original, verbose prompt for formatting
-        $humanReadablePrompt = "En réponse à \"{$originalPrompt}\", voici les données extraites de la base de données, présentées de manière conversationnelle et facile à comprendre pour un humain. Évite les tableaux bruts et les listes techniques. Résume l'information de manière narrative.\n\nDonnées:\n" . $formattedData;
+        $humanReadablePrompt = "En réponse à \"{$originalPrompt}\" ou en te basant sur la question initiale \"{$originalPrompt}\",voici les données extraites de la base de données, présentées de manière conversationnelle et facile à comprendre pour un humain. Évite les tableaux bruts et les listes techniques. Résume l'information de manière narrative.\n\nDonnées:\n" . $formattedData;
 
         $humanReadableResult = $this->generateContent($humanReadablePrompt, [
             'temperature' => 0.5,

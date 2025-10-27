@@ -54,10 +54,15 @@
                                 @if ($activePrompt)
                                     <div class="d-flex justify-content-end mb-3">
                                         <div class="message-bubble user-message" style="max-width: 70%; background-color: #007bff; color: white; padding: 12px 16px; border-radius: 18px 18px 4px 18px;">
-                                            <div style="white-space: pre-wrap;">{{ $activePrompt }}</div>
-                                            <button wire:click="editPrompt" class="btn btn-sm btn-link text-white p-0 ml-2" style="text-decoration: none;" title="Modifier">
-                                                <i class="fas fa-pencil-alt"></i>
-                                            </button>
+                                            <div class="d-flex align-items-center justify-content-between">
+                                                <div style="white-space: pre-wrap;">{{ $activePrompt }}</div>
+                                                <div class="ml-2">
+                                                    <button wire:click="editPrompt" class="btn btn-sm btn-link text-white p-0" style="text-decoration: none;" title="Modifier">
+                                                        <i class="fas fa-pencil-alt"></i>
+                                                    </button>
+
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 @endif
@@ -124,17 +129,17 @@
                                         wire:click="executeQuery"
                                         wire:loading.attr="disabled"
                                         wire:loading.class="btn-loading"
-                                        class="btn btn-success rounded-pill px-4 ml-2"
+                                        class="btn btn-primary rounded-pill px-4 ml-2"
                                         {{ !$isOnline || !$prompt ? 'disabled' : '' }}
                                     >
                                         <span wire:loading.remove wire:target="executeQuery">
-                                            <i class="fas fa-database"></i> Requête Système
+                                            <i class="fas fa-database"></i> Exécuter
                                         </span>
                                         <span wire:loading wire:target="executeQuery">
                                             <i class="fas fa-spinner fa-spin"></i> Exécution...
                                         </span>
                                     </button>
-                                    <button
+                                    {{-- <button
 
                                         wire:click="submit"
                                         wire:loading.attr="disabled"
@@ -148,7 +153,7 @@
                                         <span wire:loading wire:target="submit">
                                             <i class="fas fa-spinner fa-spin"></i> Envoi...
                                         </span>
-                                    </button>
+                                    </button> --}}
 
                                 </div>
                             </div>
@@ -363,7 +368,7 @@
                 cursor: not-allowed;
             }
         </style>
-    @endpush>
+    @endpush
 
     @push('scripts')
         <!-- Marked.js pour le rendu Markdown -->
@@ -431,5 +436,5 @@
                 renderMarkdown();
             });
         </script>
-    @endpush>
+    @endpush
 </div>

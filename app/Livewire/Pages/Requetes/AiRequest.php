@@ -21,6 +21,7 @@ class AiRequest extends Component
     public array $history = [];
 
 
+
     protected array $rules = [
         'prompt' => 'required|string|min:3',
     ];
@@ -52,7 +53,7 @@ class AiRequest extends Component
         $this->prompt = $prompt;
     }
 
-    private function handleRequest(callable $serviceCall, bool $isQuery = false)
+    private function handleRequest(callable $serviceCall)
     {
         $this->validate();
         $this->activePrompt = $this->prompt;
@@ -71,15 +72,11 @@ class AiRequest extends Component
 
         $result = $serviceCall($aiService, $this->prompt);
         $this->isLoading = false;
-        $logPrompt = ($isQuery ? '[Query] ' : '') . $this->prompt;
+        $logPrompt = '[Query] ' . $this->prompt;
 
         if ($result['success']) {
-            if ($isQuery) {
-                $this->queryResult = $result['data']['rawData']; // Store the raw array
-                $this->displayedResponse = $result['data']['summary']; // Display the summary string
-            } else {
-                $this->displayedResponse = $result['data'];
-            }
+            $this->queryResult = $result['data']['rawData']; // Store the raw array
+            $this->displayedResponse = $result['data']['summary']; // Display the summary string
 
             AiRequestLog::create([
                 'user_id' => Auth::id(),
@@ -104,15 +101,6 @@ class AiRequest extends Component
         $this->loadHistory(); // Refresh history
     }
 
-    public function submit()
-    {
-        $this->handleRequest(function (AiService $service, string $prompt) {
-            return $service->generateContent($prompt, [
-                'temperature' => 0.7,
-                'maxOutputTokens' => 2048,
-            ]);
-        }, false);
-    }
 
     public function executeQuery()
     {
@@ -134,11 +122,18 @@ class AiRequest extends Component
 
         $this->handleRequest(function (AiService $service, string $prompt) {
             return $service->getEloquentResponse($prompt, $this->history);
-        }, true);
+        });
     }
 
     private function handleDetailsRequest()
     {
+        if (!is_array($this->queryResult)) {
+            $this->displayedResponse = "Il n'y a pas de détails supplémentaires à afficher pour ce type de résultat (par exemple, un simple comptage ou une vérification d'existence).";
+            $this->isLoading = false;
+            $this->prompt = '';
+            return;
+        }
+
         $aiService = app(AiService::class);
         if (!$aiService->isAvailable()) {
             session()->flash('error', 'Service IA non configuré.');
@@ -172,6 +167,15 @@ class AiRequest extends Component
         $this->queryError = null;
         $this->activePrompt = null; // Clear the active prompt display
     }
+
+    public function regenerate()
+    {
+        if ($this->activePrompt) {
+            $this->prompt = $this->activePrompt;
+            $this->executeQuery();
+        }
+    }
+
 
     public function render()
     {

@@ -123,26 +123,17 @@ class User extends Authenticatable
      * @param string $permissionCode
      * @return bool
      */
+    private ?Collection $allPermissions = null;
+
     public function hasPermissionTo(string $permissionCode): bool
     {
-        Log::info("Checking permission: {$permissionCode} for user ID: {$this->id}");
-
         $allPermissions = $this->getAllPermissions();
 
         if ($allPermissions->isEmpty()) {
-            Log::info("User ID: {$this->id} has no permissions.");
             return false;
         }
 
-        $hasPermission = $allPermissions->contains('code', $permissionCode);
-
-        if ($hasPermission) {
-            Log::info("Permission {$permissionCode} FOUND for user ID: {$this->id}.");
-        } else {
-            Log::info("Permission {$permissionCode} NOT granted for user ID: {$this->id}. All user permissions: " . $allPermissions->pluck('code')->implode(', '));
-        }
-
-        return $hasPermission;
+        return $allPermissions->contains('code', $permissionCode);
     }
 
     /**
@@ -152,10 +143,14 @@ class User extends Authenticatable
      */
     public function getAllPermissions(): Collection
     {
-        $this->loadMissing('roles.permissions');
+        if ($this->allPermissions === null) {
+            $this->loadMissing('roles.permissions');
 
-        return $this->roles->flatMap(function ($role) {
-            return $role->permissions;
-        })->unique('id');
+            $this->allPermissions = $this->roles->flatMap(function ($role) {
+                return $role->permissions;
+            })->unique('id');
+        }
+
+        return $this->allPermissions;
     }
 }

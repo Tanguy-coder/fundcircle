@@ -8,6 +8,13 @@ class Collecteur extends Model
 {
     protected $fillable = ['nom', 'prenom', 'email', 'telephone1', 'telephone2', 'is_active', 'user_id'];
 
+    protected $appends = ['nom_complet'];
+
+    public function getNomCompletAttribute()
+    {
+        return $this->nom . ' ' . $this->prenom;
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);
