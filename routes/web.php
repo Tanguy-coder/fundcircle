@@ -10,6 +10,7 @@ use App\Livewire\Pages\Roles\ViewRoles;
 use App\Livewire\Pages\Roles\StoreRoles;
 use App\Livewire\Pages\Users\ViewUsers;
 use App\Livewire\Pages\Users\StoreUsers;
+use App\Livewire\Pages\Users\ProfilUsers;
 use App\Livewire\Pages\Membres\ViewMembres;
 use App\Livewire\Pages\Membres\StoreMembres;
 use App\Livewire\Pages\ActionLogs\ViewActionLogs;
@@ -20,6 +21,9 @@ use App\Livewire\Pages\Seances\StoreSeances;
 use App\Livewire\Pages\Collectes\ViewCollectes; // Added
 use App\Livewire\Pages\Collectes\StoreCollectes; // Added
 use App\Livewire\Pages\Collectes\EditCollectes; // Added
+
+use Illuminate\Support\Facades\Artisan;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -37,10 +41,39 @@ use App\Livewire\Pages\Collectes\EditCollectes; // Added
 //     ->middleware(['auth'])
 //     ->name('dashboard');
 
+
+Route::get('/clear-all', function () {
+    // Vérifie un token simple pour limiter l'accès
+    if (request()->query('key') !== env('CLEAR_CACHE_KEY')) {
+        abort(403, 'Unauthorized');
+    }
+
+    // Exécuter les commandes artisan
+    Artisan::call('config:clear');
+    Artisan::call('cache:clear');
+    Artisan::call('view:clear');
+    Artisan::call('route:clear');
+
+     // Optimiser l'application
+    Artisan::call('optimize');
+    Artisan::call('config:cache');
+
+    return "Caches cleared successfully!";
+});
+
+Route::get('/link-storage', function () {
+    Artisan::call('storage:link');
+    return 'Lien storage créé avec succès';
+});
+
+
 Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/', Dashboard::class)
     ->name('dashboard');
+
+    // User Profile Route
+    Route::get('/profil', ProfilUsers::class)->name('profil');
 
     // Membre Management Routes
     Route::get(('/membres'), ViewMembres::class)->name('membres')->middleware('permission:VIEW_MEMBRES');

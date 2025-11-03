@@ -20,7 +20,7 @@
                         style="width: 14px; height: 14px;"></span>
                 </div>
                 <div class="info">
-                    <a href="/profil" class="d-block">
+                    <a href="/profil" wire:navigate class="d-block" title="Mon profil">
                         {{ Auth::user()->nom }} <br>
                         {{ Auth::user()->prenom }}
                     </a>

@@ -72,6 +72,10 @@ class StoreUsers extends Component
             $this->authorize('create', User::class);
         }
 
+        if ($this->email === '') {
+            $this->email = null;
+        }
+
         // Manually instantiate the FormRequest
         $formRequest = new StoreUserRequest();
         // Set the userId to ignore for unique rules

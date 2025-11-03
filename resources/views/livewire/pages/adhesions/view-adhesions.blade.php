@@ -66,7 +66,7 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="9" class="text-center">Aucune adhésion trouvée.</td>
+                                                <td colspan="12" class="text-center">Aucune adhésion trouvée.</td>
                                             </tr>
                                         @endforelse
                                     </tbody>
