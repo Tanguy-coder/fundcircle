@@ -20,6 +20,7 @@ use App\Livewire\Pages\Seances\ViewSeances;
 use App\Livewire\Pages\Seances\StoreSeances;
 use App\Livewire\Pages\Collectes\ViewCollectes; // Added
 use App\Livewire\Pages\Collectes\StoreCollectes; // Added
+use App\Livewire\Pages\Collectes\VerifyCollectes;
 use App\Livewire\Pages\Collectes\EditCollectes; // Added
 
 use Illuminate\Support\Facades\Artisan;
@@ -129,6 +130,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get(('/collectes'),ViewCollectes::class)->name('collectes')->middleware('permission:VIEW_COLLECTES');
     Route::get(('/collectes/create'), StoreCollectes::class)->name('collectes.create')->middleware('permission:INSERT_COLLECTES');
     Route::get(('/collectes/{id}/edit'), StoreCollectes::class)->name('collectes.edit')->middleware('permission:UPDATE_COLLECTES');
+    Route::get(('/collectes/verify'), VerifyCollectes::class)->name('collectes.verify')->middleware('permission:VIEW_COLLECTES');
 
     // Restitutions Management Routes
     Route::get(('/restitutions'), \App\Livewire\Pages\Restitutions\ViewRestitutions::class)->name('restitutions')->middleware('permission:VIEW_RESTITUTIONS');

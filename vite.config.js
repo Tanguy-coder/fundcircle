@@ -16,7 +16,7 @@ function getLocalIpAddress() {
     return 'localhost';
 }
 
-// const localIp = getLocalIpAddress();
+const localIp = getLocalIpAddress();
 
 export default defineConfig({
     plugins: [
@@ -30,9 +30,9 @@ export default defineConfig({
         host: '0.0.0.0', // écoute sur toutes les interfaces
         port: 5173,
         cors: true,
-        // hmr: {
-        //     host: localIp, // récupère automatiquement ton IP locale
-        // },
+        hmr: {
+            host: localIp, // récupère automatiquement ton IP locale
+        },
     },
     build: {
         manifest: true,

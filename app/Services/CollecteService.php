@@ -170,6 +170,41 @@ class CollecteService extends BaseService
 
     }
 
+
+    public function updateAmount(int $collecteId, float $amount): void
+    {
+        $collecte = Collecte::find($collecteId);
+        if ($collecte) {
+            $collecte->montant = $amount;
+            $collecte->user_id = auth()->id();
+            $collecte->save();
+        }
+    }
+
+    public function getCollectesForVerification(int $seance_id, int $type_id, ?string $search = null)
+    {
+        $query = $this->model->with(['adhesion.membre', 'collecteur'])
+            ->where('seance_id', $seance_id)
+            ->whereHas('adhesion', function ($q) use ($type_id) {
+                $q->where('type_id', $type_id);
+            });
+
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('adhesion.membre', function ($subQuery) use ($search) {
+                    $subQuery->where('nom', 'like', '%'.$search.'%')
+                             ->orWhere('prenom', 'like', '%'.$search.'%')
+                             ->orWhere('matricule', 'like', '%'.$search.'%');
+                })->orWhereHas('collecteur', function ($subQuery) use ($search) {
+                    $subQuery->where('nom', 'like', '%'.$search.'%')
+                             ->orWhere('prenom', 'like', '%'.$search.'%');
+                });
+            });
+        }
+
+        return $query->get();
+    }
+
 }
 
 

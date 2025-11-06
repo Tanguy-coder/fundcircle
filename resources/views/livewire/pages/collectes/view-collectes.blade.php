@@ -8,20 +8,24 @@
                     <div class="card shadow-xs rounded-xl border-primary card-primary card-outline">
                         <div class="card-header">
                             <h3 class="card-title">Toutes les collectes</h3>
-                            <div class="card-tools">
-                                @can('INSERT_COLLECTES')
-                                    <a href="{{ route('collectes.create') }}" class="btn btn-primary btn-sm" wire:navigate>
-                                        <i class="fas fa-plus-circle mr-1"></i> Ajouter
-                                    </a>
-                                @endcan
-                            </div>
-                        </div>
+                                                            <div class="card-tools">
+                                                            @can('INSERT_COLLECTES')
+                                                                <a href="{{ route('collectes.verify') }}" class="btn btn-success btn-sm" wire:navigate>
+                                                                    <i class="fas fa-check-circle mr-1"></i> Verifier
+                                                                </a>
+                                                                <a href="{{ route('collectes.create') }}" class="btn btn-primary btn-sm" wire:navigate>
+                                                                    <i class="fas fa-plus-circle mr-1"></i> Ajouter
+                                                                </a>
+                                                            @endcan
+                                                        </div>                        </div>
                         <div class="card-body">
                             <div class="table-responsive">
                                 <table class="table table-bordered table-striped table-hover table-sm datatable">
                                     <thead>
                                         <tr>
+                                            <th>Matricule</th>
                                             <th>Membre</th>
+                                            <th>Ministère</th>
                                             <th>Collecteur</th>
                                             <th>Cycle</th>
                                             <th>Date Séance</th>
@@ -33,7 +37,9 @@
                                     <tbody>
                                         @forelse($collectes as $collecte)
                                             <tr>
+                                                <td>{{ $collecte->membre->matricule }}
                                                 <td>{{ $collecte->membre->nom }} {{ $collecte->membre->prenom }}</td>
+                                                <td>{{ $collecte->adhesion->type->libelle }}</td>
                                                 <td>{{ $collecte->collecteur->nom }} {{ $collecte->collecteur->prenom }}</td>
                                                 <td>{{ $collecte->seance->cycle->libelle}}</td>
                                                 <td class="text-center">{{ date('d/m/Y', strtotime($collecte->seance->date))  }}</td>
@@ -50,7 +56,7 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="7" class="text-center">Aucune collecte trouvée.</td>
+                                                <td colspan="9" class="text-center">Aucune collecte trouvée.</td>
                                             </tr>
                                         @endforelse
                                     </tbody>
@@ -63,3 +69,8 @@
                             ])
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

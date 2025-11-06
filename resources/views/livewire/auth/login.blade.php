@@ -66,7 +66,7 @@ new #[Layout('layouts.base')] class extends Component
                 <!-- Champ Login -->
                 <div class="form-group mb-4">
                     <label for="login" class="font-weight-medium small">
-                        Email, Username ou Téléphone
+                        Email, Username ou email
                     </label>
                     <div class="input-group">
                         <div class="input-group-prepend">

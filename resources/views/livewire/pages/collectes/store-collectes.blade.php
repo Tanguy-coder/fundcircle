@@ -73,8 +73,7 @@
                                     <tr>
                                         <th>Mlle</th>
                                         <th>Membre</th>
-                                        <th>Ministère</th>
-                                        <th>Mise</th>
+
                                         <th>Montant</th>
                                     </tr>
                                 </thead>
@@ -83,8 +82,7 @@
                                         <tr>
                                             <td>{{ $adhesion->membre->matricule }}</td>
                                             <td>{{ $adhesion->membre->nom }} {{ $adhesion->membre->prenom }}</td>
-                                            <th>{{ $adhesion->type->libelle }}</th>
-                                            <th>{{ $adhesion->mise ?? 'Aucune' }}</th>
+                                           
                                             <td>
                                                 <input type="text" class="form-control amount-input" wire:model.defer="amounts.{{ $adhesion->id }}">
                                             </td>
