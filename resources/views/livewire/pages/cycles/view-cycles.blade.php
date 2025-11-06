@@ -38,7 +38,7 @@
                                                 <td>{{ $cycle->user->username }}</td>
                                                 <td class="text-center">
                                                     @can('VIEW_CYCLES')
-                                                        <a href="{{ route('cycles.recap-pdf', $cycle->id) }}" target="_blank" class="btn btn-primary btn-sm" title="Récapitulatif PDF">
+                                                        <a href="{{ route('cycles.recap-pdf', $cycle->id) }}" target="_blank" class="btn btn-secondary btn-sm" title="Récapitulatif PDF">
                                                             <i class="fas fa-file-pdf"></i>
                                                         </a>
                                                     @endcan
