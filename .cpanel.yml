@@ -1,0 +1,18 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/YOUR_CPANEL_USERNAME/public_html/YOUR_LARAVEL_PROJECT_FOLDER/ # Adjust this path
+    - /bin/cp -R * $DEPLOYPATH # Copy all files to the deployment path
+    - cd $DEPLOYPATH # Change to the deployment directory
+    - /usr/local/bin/php /usr/local/bin/composer.phar install --no-dev --optimize-autoloader # Install Composer dependencies
+    - /usr/local/bin/php artisan migrate --force # Run database migrations
+    - /usr/local/bin/php artisan cache:clear # Clear application cache
+    - /usr/local/bin/php artisan config:clear # Clear config cache
+    - /usr/local/bin/php artisan view:clear # Clear view cache
+    - /usr/local/bin/php artisan route:clear # Clear route cache
+    - /usr/local/bin/php artisan storage:link # Create storage symlink
+    # Important: Adjust paths for PHP and Composer if necessary for LWS.
+    # You might need to find the exact paths to php and composer.phar on your LWS server.
+    # Check your LWS documentation or cPanel environment for correct paths.
+    # Example: /opt/alt/php81/usr/bin/php for PHP 8.1
+    # Example: /usr/local/bin/composer for Composer
