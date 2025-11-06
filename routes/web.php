@@ -22,6 +22,7 @@ use App\Livewire\Pages\Collectes\ViewCollectes; // Added
 use App\Livewire\Pages\Collectes\StoreCollectes; // Added
 use App\Livewire\Pages\Collectes\VerifyCollectes;
 use App\Livewire\Pages\Collectes\EditCollectes; // Added
+use App\Http\Controllers\PdfController;
 
 use Illuminate\Support\Facades\Artisan;
 
@@ -90,6 +91,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get(('/cycles'), ViewCycles::class)->name('cycles')->middleware('permission:VIEW_CYCLES');
     Route::get(('/cycles/create'), StoreCycles::class)->name('cycles.create')->middleware('permission:INSERT_CYCLES');
     Route::get(('/cycles/{id}/edit'), StoreCycles::class)->name('cycles.edit')->middleware('permission:UPDATE_CYCLES');
+    Route::get(('/cycles/{cycle}/recap-pdf'), [PdfController::class, 'generateCycleRecap'])->name('cycles.recap-pdf')->middleware('permission:VIEW_CYCLES');
 
     // Role Management Routes
     Route::get(('/roles'), ViewRoles::class)->name('roles')->middleware('permission:VIEW_ROLES');
@@ -131,6 +133,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get(('/collectes/create'), StoreCollectes::class)->name('collectes.create')->middleware('permission:INSERT_COLLECTES');
     Route::get(('/collectes/{id}/edit'), StoreCollectes::class)->name('collectes.edit')->middleware('permission:UPDATE_COLLECTES');
     Route::get(('/collectes/verify'), VerifyCollectes::class)->name('collectes.verify')->middleware('permission:VIEW_COLLECTES');
+    Route::get('/collectes/fiche-mensuelle-pdf', [PdfController::class, 'generateMonthlySheet'])->name('collectes.monthly-sheet-pdf')->middleware('permission:VIEW_COLLECTES');
 
     // Restitutions Management Routes
     Route::get(('/restitutions'), \App\Livewire\Pages\Restitutions\ViewRestitutions::class)->name('restitutions')->middleware('permission:VIEW_RESTITUTIONS');

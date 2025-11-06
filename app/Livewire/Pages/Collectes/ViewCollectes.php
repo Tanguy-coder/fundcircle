@@ -3,6 +3,8 @@
 namespace App\Livewire\Pages\Collectes;
 
 use App\Models\Collecte;
+use App\Models\Cycle;
+use App\Models\Type;
 use App\Services\CollecteService;
 use Livewire\Component;
 use Livewire\Attributes\On;
@@ -16,6 +18,8 @@ class ViewCollectes extends Component
     public $itemIdToDelete; // To store the ID of the item to delete
     public $confirmMessage; // To store the message for the modal
     public $collectes; // Public property to hold the list of collectes
+    public $types = []; // For the modal dropdown
+    public $cycles = []; // For the modal dropdown
 
     protected CollecteService $collecteService;
 
@@ -27,6 +31,8 @@ class ViewCollectes extends Component
     public function mount()
     {
         $this->collectes = Collecte::with(['seance', 'collecteur', 'adhesion'])->get();
+        $this->types = Type::where('is_active', true)->orderBy('libelle')->get();
+        $this->cycles = Cycle::orderBy('libelle')->get();
     }
 
     // Method to open the confirmation modal
@@ -64,6 +70,8 @@ class ViewCollectes extends Component
     {
         return view('livewire.pages.collectes.view-collectes', [
             'collectes' => $this->collectes,
+            'types' => $this->types,
+            'cycles' => $this->cycles,
         ])->layout('layouts.base', ['title' => 'Liste des Collectes']);
     }
 }

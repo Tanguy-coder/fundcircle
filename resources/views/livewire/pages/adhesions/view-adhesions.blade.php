@@ -21,7 +21,9 @@
                                 <table class="table table-bordered table-striped table-hover table-sm datatable">
                                     <thead>
                                         <tr>
+                                            <th>Mle</th>
                                             <th>Membre</th>
+                                            <th>Ministère</th>
                                             <th>Cycle</th>
                                             <th>Ministère</th>
                                             <th>Budget</th>
@@ -38,7 +40,9 @@
                                     <tbody>
                                         @forelse($adhesions as $adhesion)
                                             <tr>
+                                                <td>{{ $adhesion->membre->matricule }}</td>
                                                 <td>{{ $adhesion->membre->nom }} {{ $adhesion->membre->prenom }}</td>
+                                                <td>{{ $adhesion->type->libelle }}
                                                 <td>{{ $adhesion->cycle->libelle }}</td>
                                                 <td>{{ $adhesion->type->libelle }}</td>
                                                 <td>{{ number_format($adhesion->budjet ?? 0, 0, ',', ' ') }}</td>
@@ -66,7 +70,7 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="12" class="text-center">Aucune adhésion trouvée.</td>
+                                                <td colspan="14" class="text-center">Aucune adhésion trouvée.</td>
                                             </tr>
                                         @endforelse
                                     </tbody>
@@ -79,3 +83,8 @@
                             ])
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
