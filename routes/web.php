@@ -117,6 +117,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get(('/adhesions'), \App\Livewire\Pages\Adhesions\ViewAdhesions::class)->name('adhesions')->middleware('permission:VIEW_ADHESIONS');
     Route::get(('/adhesions/create'), \App\Livewire\Pages\Adhesions\StoreAdhesions::class)->name('adhesions.create')->middleware('permission:INSERT_ADHESIONS');
     Route::get(('/adhesions/{id}/edit'), \App\Livewire\Pages\Adhesions\StoreAdhesions::class)->name('adhesions.edit')->middleware('permission:UPDATE_ADHESIONS');
+    Route::get('/adhesions/releve-pdf', [PdfController::class, 'generateReleveCotisation'])->name('adhesions.releve-pdf')->middleware('permission:VIEW_ADHESIONS');
 
     // Seance Management Routes
     Route::get(('/seances'), \App\Livewire\Pages\Seances\ViewSeances::class)->name('seances')->middleware('permission:VIEW_SEANCES');

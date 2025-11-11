@@ -36,14 +36,13 @@
                                                 <td>{{ $cycle->date_fin->format('d/m/Y') }}</td>
                                                 <td class="text-center">{{ $cycle->is_active ? 'Oui' : 'Non' }}</td>
                                                 <td>{{ $cycle->user->username }}</td>
-                                                <td class="text-center">
-                                                    @can('VIEW_CYCLES')
-                                                        <a href="{{ route('cycles.recap-pdf', $cycle->id) }}" target="_blank" class="btn btn-secondary btn-sm" title="Récapitulatif PDF">
-                                                            <i class="fas fa-file-pdf"></i>
-                                                        </a>
-                                                    @endcan
-                                                    @can('UPDATE_CYCLES')
-                                                    <a href="{{ route('cycles.edit', $cycle->id) }}" wire:navigate class="btn btn-warning btn-sm"><i class="fas fa-edit"></i></a>
+                                                                                                 <td class="text-center">
+                                                                                                    @can('GENERATE_RECAP_CYCLE')
+                                                                                                        <a href="{{ route('cycles.recap-pdf', $cycle->id) }}" target="_blank" class="btn btn-secondary btn-sm" title="Récapitulatif PDF">
+                                                                                                            <i class="fas fa-file-pdf"></i>
+                                                                                                        </a>
+                                                                                                    @endcan
+                                                                                                    @can('UPDATE_CYCLES')                                                    <a href="{{ route('cycles.edit', $cycle->id) }}" wire:navigate class="btn btn-warning btn-sm"><i class="fas fa-edit"></i></a>
                                                     @endcan
                                                     @can('DELETE_CYCLES')
                                                     <button wire:click="confirmDelete({{ $cycle->id }})" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>

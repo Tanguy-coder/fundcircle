@@ -9,6 +9,11 @@
                         <div class="card-header">
                             <h3 class="card-title">Toutes les adhésions</h3>
                             <div class="card-tools">
+                                @can('GENERATE_RELEVE_COTISATION')
+                                    <button type="button" class="btn btn-secondary btn-sm" data-toggle="modal" data-target="#releveCotisationModal">
+                                        <i class="fas fa-file-alt mr-1"></i> Relevé
+                                    </button>
+                                @endcan
                                 @can('INSERT_ADHESIONS')
                                     <a href="{{ route('adhesions.create') }}" class="btn btn-primary btn-sm" wire:navigate>
                                         <i class="fas fa-plus-circle mr-1"></i> Ajouter
@@ -87,4 +92,120 @@
             </div>
         </div>
     </section>
+
+    <!-- Releve Cotisation Modal -->
+    <div class="modal fade" id="releveCotisationModal" tabindex="-1" role="dialog" aria-labelledby="releveCotisationModalLabel" aria-hidden="true" wire:ignore.self>
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="releveCotisationModalLabel">Générer Relevé de Cotisation</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="cycle_id_releve">Cycle</label>
+                        <select id="cycle_id_releve" class="form-control select2bs4" required style="width: 100%;">
+                            <option value="">Choisir un cycle</option>
+                            @foreach($cycles as $cycle)
+                                <option value="{{ $cycle->id }}">{{ $cycle->libelle }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="membre_id_releve">Membre (Optionnel)</label>
+                        <select id="membre_id_releve" class="form-control select2bs4" style="width: 100%;">
+                            <option value="">Tous les membres</option>
+                            @foreach($membres_releve as $id => $name)
+                                <option value="{{ $id }}">{{ $name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>
+                    <button type="button" class="btn btn-primary" id="generateReleveBtn">Générer PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+@push('scripts')
+<script>
+    // Inspiré de store-restitutions.blade.php pour une meilleure intégration de Select2
+    function initSelect2(elementId, propertyName) {
+        const element = $('#' + elementId);
+        if (element.data('select2')) {
+            element.select2('destroy');
+        }
+        element.select2({
+            theme: 'bootstrap4',
+            dropdownParent: $('#releveCotisationModal') // Important pour le focus dans une modale
+        }).on('change', function() {
+            // Communiquer la valeur sélectionnée à Livewire
+            if (propertyName) {
+                @this.set(propertyName, $(this).val());
+            }
+        });
+    }
+
+    // Initialiser sur la modale est montrée
+    $('#releveCotisationModal').on('shown.bs.modal', function() {
+        initSelect2('cycle_id_releve', 'cycle_id_releve');
+        initSelect2('membre_id_releve', null); // Le membre_id n'est pas lié à une propriété live
+    });
+
+    document.addEventListener('livewire:init', () => {
+        // Ré-initialiser après les mises à jour de Livewire pour garder Select2 fonctionnel
+        Livewire.hook('morph.updated', () => {
+            initSelect2('cycle_id_releve', 'cycle_id_releve');
+            initSelect2('membre_id_releve', null);
+        });
+
+        // Gérer la soumission du formulaire de génération de PDF
+        $('#generateReleveBtn').on('click', function() {
+            var cycleId = $('#cycle_id_releve').val();
+            var membreId = $('#membre_id_releve').val();
+
+            if (cycleId) {
+                var form = document.createElement('form');
+                form.method = 'GET';
+                form.action = '{{ route('adhesions.releve-pdf') }}';
+                form.target = '_blank';
+
+                var cycleInput = document.createElement('input');
+                cycleInput.type = 'hidden';
+                cycleInput.name = 'cycle_id';
+                cycleInput.value = cycleId;
+                form.appendChild(cycleInput);
+
+                if (membreId) {
+                    var membreInput = document.createElement('input');
+                    membreInput.type = 'hidden';
+                    membreInput.name = 'membre_id';
+                    membreInput.value = membreId;
+                    form.appendChild(membreInput);
+                }
+
+                document.body.appendChild(form);
+                form.submit();
+                document.body.removeChild(form);
+
+                $('#releveCotisationModal').modal('hide');
+            } else {
+                alert('Veuillez sélectionner un cycle.');
+            }
+        });
+
+        // Vider les champs quand la modale est fermée
+        $('#releveCotisationModal').on('hidden.bs.modal', function () {
+            @this.set('cycle_id_releve', null);
+            @this.set('membres_releve', []);
+            $('#cycle_id_releve').val(null).trigger('change');
+            $('#membre_id_releve').val(null).trigger('change');
+        });
+    });
+</script>
+@endpush

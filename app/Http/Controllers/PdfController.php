@@ -98,6 +98,7 @@ class PdfController extends Controller
             'seances' => $seances,
             'mainTableData' => $mainTableData,
             'summaryTableData' => $summaryTableData,
+            'currentDate' => Carbon::now()->format('d/m/Y'),
         ];
 
         $pdf = Pdf::loadView('pdf.fiche-mensuelle', $data)->setPaper('a4', 'landscape');
@@ -179,5 +180,51 @@ class PdfController extends Controller
         // Generate PDF
         $pdf = Pdf::loadView('pdf.recap-cycle', $data);
         return $pdf->stream($cycle->libelle . '_recap_cotisations.pdf');
+    }
+
+    public function generateReleveCotisation(Request $request)
+    {
+        $request->validate([
+            'cycle_id' => 'required|exists:cycles,id',
+            'membre_id' => 'nullable|exists:membres,id',
+        ]);
+
+        $cycle = Cycle::findOrFail($request->input('cycle_id'));
+        $structure = Structure::first();
+        $currentDate = Carbon::now()->format('d/m/Y');
+
+        $query = Membre::whereHas('adhesions', function ($q) use ($cycle) {
+            $q->where('cycle_id', $cycle->id);
+        });
+
+        if ($request->filled('membre_id')) {
+            $membres = $query->where('id', $request->input('membre_id'))->get();
+        } else {
+            $membres = $query->get();
+        }
+
+        if ($membres->isEmpty()) {
+            // Handle case where no members are found
+            return view('pdf.error', ['message' => 'Aucun membre trouvé pour ce cycle ou cette sélection.']);
+        }
+
+        $pdf = Pdf::loadView('pdf.releve-cotisation', [
+            'structure' => $structure,
+            'cycle' => $cycle,
+            'membres' => $membres, // Pass all members to the view
+            'currentDate' => $currentDate,
+        ]);
+
+        // Set paper to A4 portrait by default, can be changed in the view if needed
+        $pdf->setPaper('a4', 'portrait');
+
+        $filename = 'Releve_Cotisations_' . $cycle->libelle;
+        if ($request->filled('membre_id')) {
+            $membre = $membres->first();
+            $filename .= '_' . $membre->nom . '_' . $membre->prenom;
+        }
+        $filename .= '.pdf';
+
+        return $pdf->stream(str_replace(' ', '_', $filename));
     }
 }

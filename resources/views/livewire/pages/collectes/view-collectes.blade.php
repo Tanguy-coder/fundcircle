@@ -9,10 +9,12 @@
                         <div class="card-header">
                             <h3 class="card-title">Toutes les collectes</h3>
                             <div class="card-tools">
-                                @can('INSERT_COLLECTES')
+                                @can('GENERATE_FICHE_MENSUELLE')
                                     <button type="button" class="btn btn-secondary btn-sm" data-toggle="modal" data-target="#monthlySheetModal">
                                         <i class="fas fa-print mr-1"></i> Fiche Mensuelle
                                     </button>
+                                @endcan
+                                @can('INSERT_COLLECTES')
                                     <a href="{{ route('collectes.verify') }}" class="btn btn-success btn-sm" wire:navigate>
                                         <i class="fas fa-check-circle mr-1"></i> Verifier
                                     </a>

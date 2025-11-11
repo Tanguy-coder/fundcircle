@@ -18,12 +18,6 @@ return [
                 'icon' => 'fas fa-list-ul',
                 'allowedTo' => ['VIEW_MEMBRES'],
             ],
-            [
-                'text' => 'Requêtes Membres',
-                'url'  => '/membres-requetes',
-                'icon' => 'fas fa-search',
-                'allowedTo' => ['VIEW_MEMBRES_REQUETES'],
-            ]
         ]
     ],
     [
@@ -37,12 +31,6 @@ return [
                 'icon' => 'fas fa-list-ul',
                 'allowedTo' => ['VIEW_CYCLES'],
             ],
-            [
-                'text' => 'Requêtes Cycle',
-                'url'  => '/cycles-requetes',
-                'icon' => 'fas fa-search',
-                'allowedTo' => ['VIEW_CYCLES_REQUETES'],
-            ]
         ]
     ],
     [
@@ -56,12 +44,6 @@ return [
                 'icon' => 'fas fa-list-ul',
                 'allowedTo' => ['VIEW_ADHESIONS'],
             ],
-            [
-                'text' => 'Requêtes Adhesions',
-                'url'  => '/adhesions-requetes',
-                'icon' => 'fas fa-search',
-                'allowedTo' => ['VIEW_ADHESIONS_REQUETES'],
-            ]
         ]
     ],
     [
@@ -75,12 +57,6 @@ return [
                 'icon' => 'fas fa-list-ul',
                 'allowedTo' => ['VIEW_SEANCES'],
             ],
-            [
-                'text' => 'Requêtes Séances',
-                'url'  => '/seances-requetes',
-                'icon' => 'fas fa-search',
-                'allowedTo' => ['VIEW_SESSIONS_REQUETES'],
-            ]
         ]
     ],
     [
@@ -94,12 +70,6 @@ return [
                 'icon' => 'fas fa-list-ul',
                 'allowedTo' => ['VIEW_COLLECTEURS'],
             ],
-            [
-                'text' => 'Requêtes Collecteurs',
-                'url'  => '/prog-collecteurs-requetes',
-                'icon' => 'fas fa-search',
-                'allowedTo' => ['VIEW_COLLECTEURS_REQUETES'],
-            ]
         ]
     ],
     [
@@ -113,12 +83,6 @@ return [
                 'icon' => 'fas fa-list-ul',
                 'allowedTo' => ['VIEW_COLLECTES'],
             ],
-            [
-                'text' => 'Requêtes Collectes',
-                'url'  => '/collectes-requetes',
-                'icon' => 'fas fa-search',
-                'allowedTo' => ['VIEW_COLLECTES_REQUETES'],
-            ]
         ]
     ],
     [
@@ -132,12 +96,6 @@ return [
                 'icon' => 'fas fa-list-ul',
                 'allowedTo' => ['VIEW_RESTITUTIONS'],
             ],
-            [
-                'text' => 'Requêtes Restitutions',
-                'url'  => '/restitutions-requetes',
-                'icon' => 'fas fa-search',
-                'allowedTo' => ['VIEW_RESTITUTIONS_REQUETES'],
-            ]
         ]
     ],
     [

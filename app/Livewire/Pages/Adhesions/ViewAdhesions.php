@@ -3,6 +3,8 @@
 namespace App\Livewire\Pages\Adhesions;
 
 use App\Models\Adhesion;
+use App\Models\Cycle;
+use App\Models\Membre;
 use App\Services\AdhesionService;
 use Livewire\Component;
 use Livewire\Attributes\On;
@@ -53,6 +55,36 @@ class ViewAdhesions extends Component
         $this->dispatch('hideBootstrapModal'); // Dispatch event to hide modal via JS
     }
 
+    public $cycle_id_releve = null;
+    public $membres_releve = [];
+
+    // Cette méthode est automatiquement appelée par Livewire lorsque la propriété $cycle_id_releve est mise à jour.
+    public function updatedCycleIdReleve($cycleId)
+    {
+        if (!empty($cycleId)) {
+            $this->membres_releve = $this->getMembersByCycle($cycleId);
+        } else {
+            $this->membres_releve = [];
+        }
+    }
+
+    public function getMembersByCycle($cycleId)
+    {
+        if (!$cycleId) {
+            return [];
+        }
+
+        // Le filtre doit inclure les membres ayant une adhésion dans le cycle,
+        // qu'elle soit active ou non, comme précisé par l'utilisateur.
+        $members = Membre::whereHas('adhesions', function ($query) use ($cycleId) {
+            $query->where('cycle_id', $cycleId); // Supprime le filtre 'is_active'
+        })->orderBy('nom')->orderBy('prenom')->get();
+
+        return $members->mapWithKeys(function ($member) {
+            return [$member->id => $member->nom . ' ' . $member->prenom];
+        });
+    }
+
     public function render()
     {
         $adhesions = Adhesion::with(['membre', 'cycle', 'type'])
@@ -60,8 +92,11 @@ class ViewAdhesions extends Component
             ->withSum('restitutions', 'montant')
             ->get();
 
+        $cycles = Cycle::orderBy('date_debut', 'desc')->get();
+
         return view('livewire.pages.adhesions.view-adhesions', [
             'adhesions' => $adhesions,
+            'cycles' => $cycles,
         ])->layout('layouts.base', ['title' => 'Liste des Adhesions']);
     }
 }
