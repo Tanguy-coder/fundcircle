@@ -108,23 +108,49 @@
 </head>
 <body>
 
-    @foreach($membres as $membre)
+    @foreach($adhesions as $membre)
         @php
-            // Fetch adhesion for this member and cycle
-            $adhesion = $membre->adhesions->where('cycle_id', $cycle->id)->first();
+            // The 'adhesions' relationship for this member was eager-loaded in the controller.
+            $adhesion = $membre->adhesions->first();
             if (!$adhesion) {
-                continue; // Skip if no adhesion for this cycle
+                continue; // Safeguard
             }
 
-            // Fetch collectes for this adhesion
-            $collectes = $adhesion->collectes()->with('seance', 'collecteur')->orderBy('seance_id')->get();
+            // 1. Prepare and combine transactions
+            $transactions = collect();
 
-            // Calculate total cotisé
-            $totalCotise = $collectes->sum('montant');
+            foreach ($adhesion->collectes as $collecte) {
+                $transactions->push([
+                    'date' => \Carbon\Carbon::parse($collecte->seance->date),
+                    'type' => 'cotisation',
+                    'description' => 'Cotisation (Collecteur: ' . $collecte->collecteur->nom . ' ' . $collecte->collecteur->prenom . ')',
+                    'montant_cotise' => $collecte->montant,
+                    'montant_retire' => 0,
+                ]);
+            }
+
+            foreach ($adhesion->restitutions as $restitution) {
+                $transactions->push([
+                    'date' => \Carbon\Carbon::parse($restitution->date),
+                    'type' => 'restitution',
+                    'description' => 'Restitution (' . ($restitution->motif ?: 'N/A') . ')',
+                    'montant_cotise' => 0,
+                    'montant_retire' => $restitution->montant,
+                ]);
+            }
+
+            // 2. Sort transactions chronologically
+            $transactions = $transactions->sortBy('date');
+
+            // 3. Calculate totals
+            $totalCotise = $transactions->where('type', 'cotisation')->sum('montant_cotise');
+            $totalRestitue = $transactions->where('type', 'restitution')->sum('montant_retire');
+            $soldeNet = $totalCotise - $totalRestitue;
+            $runningBalance = 0; // Initialize running balance
         @endphp
 
         <div class="top-right-header">
-            Généré le {{ $currentDate }}
+            Généré le {{ $currentDate }} pour le cycle {{ $cycle->libelle }} du membre  {{ $adhesion->membre->matricule }}
         </div>
 
         <hr/>
@@ -157,7 +183,7 @@
 
         <hr/>
         <div class="title-section">
-            <h2>RELEVÉ DE COTISATION À LA DATE DU {{ $currentDate }}</h2>
+            <h2>RELEVÉ DE COTISATION </h2>
             <p>Cycle: {{ $cycle->libelle }} (Du {{ \Carbon\Carbon::parse($cycle->date_debut)->format('d/m/Y') }} au {{ \Carbon\Carbon::parse($cycle->date_fin)->format('d/m/Y') }})</p>
         </div>
 
@@ -172,71 +198,51 @@
             </tr>
         </table>
 
-        <div class="section-title">Détail des Cotisations</div>
+        <!-- 4. New "Historique des Transactions" Table -->
+        <div class="section-title">Historique des Transactions</div>
         <table>
             <thead>
                 <tr>
-                    <th>Date Séance</th>
-                    <th>Collecteur</th>
-                    <th class="text-right">Montant Cotisé</th>
+                    <th style="width:40%;">Date</th>
+                    <th style="width:20%;" class="text-right">Montant Cotisé</th>
+                    <th style="width:20%;" class="text-right">Montant Retiré</th>
+                    <th style="width:20%;" class="text-right">Reste</th>
                 </tr>
             </thead>
             <tbody>
-                @forelse($collectes as $collecte)
+                @forelse($transactions as $transaction)
+                    @php
+                        // Calculate running balance for each row
+                        $runningBalance += $transaction['montant_cotise'] - $transaction['montant_retire'];
+                    @endphp
                     <tr>
-                        <td class="text-center">{{ \Carbon\Carbon::parse($collecte->seance->date)->format('d/m/Y') }}</td>
-                        <td>{{ $collecte->collecteur->nom }} {{ $collecte->collecteur->prenom }}</td>
-                        <td class="text-right">{{ number_format($collecte->montant, 0, ',', ' ') }}</td>
+                        <td class="text-center">{{ $transaction['date']->format('d/m/Y') }}</td>
+                        <td class="text-right">
+                            {{ $transaction['montant_cotise'] > 0 ? number_format($transaction['montant_cotise'], 0, ',', ' ') : '-' }}
+                        </td>
+                        <td class="text-right">
+                            {{ $transaction['montant_retire'] > 0 ? number_format($transaction['montant_retire'], 0, ',', ' ') : '-' }}
+                        </td>
+                        <td class="text-right">{{ number_format($runningBalance, 0, ',', ' ') }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="3" class="text-center">Aucune cotisation enregistrée pour ce membre sur ce cycle.</td>
+                        <td colspan="4" class="text-center">Aucune transaction enregistrée pour ce membre sur ce cycle.</td>
                     </tr>
                 @endforelse
             </tbody>
             <tfoot>
+                <!-- 5. Total Row -->
                 <tr class="total-row">
-                    <th colspan="2" class="text-left">TOTAL COTISÉ </th>
+                    <th colspan="1" class="text-left">TOTAL</th>
                     <td class="text-right">{{ number_format($totalCotise, 0, ',', ' ') }}</td>
-                </tr>
-            </tfoot>
-        </table>
-
-        @php
-            $restitutions = $adhesion->restitutions()->orderBy('date')->get();
-            $totalRestitue = $restitutions->sum('montant');
-        @endphp
-
-        <div class="section-title">Détail des Restitutions</div>
-        <table>
-            <thead>
-                <tr>
-                    <th>Date Restitution</th>
-                    <th>Motif</th>
-                    <th class="text-right">Montant Restitué</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($restitutions as $restitution)
-                    <tr>
-                        <td class="text-center">{{ \Carbon\Carbon::parse($restitution->date)->format('d/m/Y') }}</td>
-                        <td>{{ $restitution->motif }}</td>
-                        <td class="text-right">{{ number_format($restitution->montant, 0, ',', ' ') }}</td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="3" class="text-center">Aucune restitution enregistrée pour ce membre sur ce cycle.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-            <tfoot>
-                <tr class="total-row">
-                    <th colspan="2" class="text-left">TOTAL RESTITUÉ </th>
                     <td class="text-right">{{ number_format($totalRestitue, 0, ',', ' ') }}</td>
+                    <td class="text-right">{{ number_format($soldeNet, 0, ',', ' ') }}</td>
                 </tr>
             </tfoot>
         </table>
 
+        <!-- 6. "Résumé Financier" Section (remains unchanged) -->
         <div class="section-title">Résumé Financier</div>
         <table style="width: 50%; margin-left: auto;">
             <tbody>
@@ -250,7 +256,7 @@
                 </tr>
                 <tr class="total-row">
                     <td class="text-left"><strong>SOLDE NET</strong></td>
-                    <td class="text-right">{{ number_format($totalCotise - $totalRestitue, 0, ',', ' ') }}</td>
+                    <td class="text-right">{{ number_format($soldeNet, 0, ',', ' ') }}</td>
                 </tr>
             </tbody>
         </table>
@@ -261,9 +267,9 @@
 
     @endforeach
 
-    <div class="footer">
+    {{-- <div class="footer">
         <span class="page-number"></span>
-    </div>
+    </div> --}}
 
 </body>
 </html>

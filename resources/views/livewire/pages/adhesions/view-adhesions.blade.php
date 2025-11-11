@@ -106,7 +106,7 @@
                 <div class="modal-body">
                     <div class="form-group">
                         <label for="cycle_id_releve">Cycle</label>
-                        <select id="cycle_id_releve" class="form-control select2bs4" required style="width: 100%;">
+                        <select id="cycle_id_releve" class="form-control select2bs4" style="width: 100%;">
                             <option value="">Choisir un cycle</option>
                             @foreach($cycles as $cycle)
                                 <option value="{{ $cycle->id }}">{{ $cycle->libelle }}</option>
@@ -137,63 +137,87 @@
     // Inspiré de store-restitutions.blade.php pour une meilleure intégration de Select2
     function initSelect2(elementId, propertyName) {
         const element = $('#' + elementId);
-        if (element.data('select2')) {
-            element.select2('destroy');
-        }
-        element.select2({
-            theme: 'bootstrap4',
-            dropdownParent: $('#releveCotisationModal') // Important pour le focus dans une modale
-        }).on('change', function() {
-            // Communiquer la valeur sélectionnée à Livewire
-            if (propertyName) {
-                @this.set(propertyName, $(this).val());
+        try {
+            if (element.data('select2')) {
+                element.select2('destroy');
+                console.log(`Select2 instance for ${elementId} destroyed.`);
             }
-        });
+            element.select2({
+                theme: 'bootstrap4',
+                dropdownParent: $('#releveCotisationModal') // Important pour le focus dans une modale
+            }).on('change', function() {
+                console.log(`Change event fired for ${elementId}. Value: ${$(this).val()}`);
+                // Communiquer la valeur sélectionnée à Livewire
+                if (propertyName) {
+                    try {
+                        @this.set(propertyName, $(this).val());
+                        console.log(`Livewire property ${propertyName} set to ${$(this).val()}`);
+                    } catch (e) {
+                        console.error(`Error setting Livewire property ${propertyName}:`, e);
+                    }
+                }
+            });
+            console.log(`Select2 initialized for ${elementId}.`);
+        } catch (e) {
+            console.error(`Error initializing Select2 for ${elementId}:`, e);
+        }
     }
 
     // Initialiser sur la modale est montrée
     $('#releveCotisationModal').on('shown.bs.modal', function() {
+        console.log('Modal shown. Initializing Select2 for cycle and member.');
         initSelect2('cycle_id_releve', 'cycle_id_releve');
         initSelect2('membre_id_releve', null); // Le membre_id n'est pas lié à une propriété live
     });
 
     document.addEventListener('livewire:init', () => {
+        console.log('Livewire initialized event fired.');
         // Ré-initialiser après les mises à jour de Livewire pour garder Select2 fonctionnel
         Livewire.hook('morph.updated', () => {
+            console.log('Livewire morph.updated hook fired. Re-initializing Select2.');
             initSelect2('cycle_id_releve', 'cycle_id_releve');
             initSelect2('membre_id_releve', null);
         });
 
         // Gérer la soumission du formulaire de génération de PDF
         $('#generateReleveBtn').on('click', function() {
+            console.log('Generate PDF button clicked.');
             var cycleId = $('#cycle_id_releve').val();
             var membreId = $('#membre_id_releve').val();
 
+            console.log('Cycle ID:', cycleId, 'Member ID:', membreId);
+
             if (cycleId) {
-                var form = document.createElement('form');
-                form.method = 'GET';
-                form.action = '{{ route('adhesions.releve-pdf') }}';
-                form.target = '_blank';
+                try {
+                    var form = document.createElement('form');
+                    form.method = 'GET';
+                    form.action = '{{ route('adhesions.releve-pdf') }}';
+                    form.target = '_blank';
 
-                var cycleInput = document.createElement('input');
-                cycleInput.type = 'hidden';
-                cycleInput.name = 'cycle_id';
-                cycleInput.value = cycleId;
-                form.appendChild(cycleInput);
+                    var cycleInput = document.createElement('input');
+                    cycleInput.type = 'hidden';
+                    cycleInput.name = 'cycle_id';
+                    cycleInput.value = cycleId;
+                    form.appendChild(cycleInput);
 
-                if (membreId) {
-                    var membreInput = document.createElement('input');
-                    membreInput.type = 'hidden';
-                    membreInput.name = 'membre_id';
-                    membreInput.value = membreId;
-                    form.appendChild(membreInput);
+                    if (membreId) {
+                        var membreInput = document.createElement('input');
+                        membreInput.type = 'hidden';
+                        membreInput.name = 'membre_id';
+                        membreInput.value = membreId;
+                        form.appendChild(membreInput);
+                    }
+
+                    document.body.appendChild(form);
+                    form.submit();
+                    document.body.removeChild(form);
+                    console.log('PDF form submitted successfully.');
+
+                    $('#releveCotisationModal').modal('hide');
+                } catch (e) {
+                    console.error('Error submitting PDF form:', e);
+                    alert('Une erreur est survenue lors de la génération du PDF.');
                 }
-
-                document.body.appendChild(form);
-                form.submit();
-                document.body.removeChild(form);
-
-                $('#releveCotisationModal').modal('hide');
             } else {
                 alert('Veuillez sélectionner un cycle.');
             }
@@ -201,10 +225,15 @@
 
         // Vider les champs quand la modale est fermée
         $('#releveCotisationModal').on('hidden.bs.modal', function () {
-            @this.set('cycle_id_releve', null);
-            @this.set('membres_releve', []);
-            $('#cycle_id_releve').val(null).trigger('change');
-            $('#membre_id_releve').val(null).trigger('change');
+            console.log('Modal hidden. Resetting Livewire properties and Select2.');
+            try {
+                @this.set('cycle_id_releve', null);
+                @this.set('membres_releve', []);
+                $('#cycle_id_releve').val(null).trigger('change');
+                $('#membre_id_releve').val(null).trigger('change');
+            } catch (e) {
+                console.error('Error resetting modal fields on hide:', e);
+            }
         });
     });
 </script>

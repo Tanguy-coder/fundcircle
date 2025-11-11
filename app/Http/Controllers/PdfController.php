@@ -184,6 +184,7 @@ class PdfController extends Controller
 
     public function generateReleveCotisation(Request $request)
     {
+        set_time_limit(300); // Augmente le temps d'exécution maximal à 5 minutes pour les gros rapports PDF
         $request->validate([
             'cycle_id' => 'required|exists:cycles,id',
             'membre_id' => 'nullable|exists:membres,id',
@@ -195,12 +196,20 @@ class PdfController extends Controller
 
         $query = Membre::whereHas('adhesions', function ($q) use ($cycle) {
             $q->where('cycle_id', $cycle->id);
-        });
+        })->with([
+            'adhesions' => function ($q) use ($cycle) {
+                $q->where('cycle_id', $cycle->id);
+            },
+            'adhesions.collectes.seance',
+            'adhesions.collectes.collecteur',
+            'adhesions.restitutions',
+            'adhesions.type'
+        ]);
 
         if ($request->filled('membre_id')) {
             $membres = $query->where('id', $request->input('membre_id'))->get();
         } else {
-            $membres = $query->get();
+            $membres = $query->orderBy('nom')->orderBy('prenom')->get();
         }
 
         if ($membres->isEmpty()) {
@@ -211,7 +220,7 @@ class PdfController extends Controller
         $pdf = Pdf::loadView('pdf.releve-cotisation', [
             'structure' => $structure,
             'cycle' => $cycle,
-            'membres' => $membres, // Pass all members to the view
+            'adhesions' => $membres, // Pass all members to the view, but key it as 'adhesions'
             'currentDate' => $currentDate,
         ]);
 
